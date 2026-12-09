@@ -281,6 +281,37 @@
   .empty{background:var(--card); border-radius:var(--radius); padding:48px 24px; text-align:center}
   .empty h3{font-size:24px; margin:0}
   .empty p{color:var(--muted); margin:10px auto 0; max-width:440px}
+  /* question-by-question */
+  .sub-head{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:34px 0 12px}
+  .sub-head h3{margin:0; font-size:22px; font-weight:600; letter-spacing:-.02em}
+  .qgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  .qcard{background:var(--card); border-radius:var(--radius); padding:20px 22px; display:flex; flex-direction:column; gap:12px}
+  .qtop{display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .qtop .wm{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .qtop .wm b{color:var(--text); font-size:20px; font-weight:700; margin-right:4px}
+  .qstmt{margin:0; font-size:15px; line-height:1.4; font-weight:500}
+  .dist{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; align-items:start}
+  .dcol{display:flex; flex-direction:column; align-items:center; gap:4px}
+  .dbar{width:100%; height:72px; background:var(--field); border-radius:8px; display:flex; align-items:flex-end; overflow:hidden}
+  .dbar i{display:block; width:100%; border-radius:8px 8px 0 0; min-height:0; transition:height .5s}
+  .d1 i{background:#ff3b30} .d2 i{background:#ff9f0a} .d3 i{background:#8e8e93} .d4 i{background:#0071e3} .d5 i{background:#1f9d55}
+  .dcol .cnt{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums}
+  .dcol .pct{font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums}
+  .dcol .lab{font-size:11px; color:var(--muted); text-align:center; line-height:1.2; min-height:3.6em}
+  .dcol .lab b{display:block; font-size:14px; color:var(--text)}
+  .suggest{border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.45}
+  .suggest .tag{display:block; font-size:11px; font-weight:700; letter-spacing:.02em; margin-bottom:3px}
+  .t-hi{background:rgba(31,157,85,.10)} .t-hi .tag{color:#16804a}
+  .t-mid{background:rgba(0,113,227,.08)} .t-mid .tag{color:#0060c2}
+  .t-lo{background:rgba(255,159,10,.14)} .t-lo .tag{color:#b26a00}
+  @media (prefers-color-scheme: dark){ .t-hi .tag{color:#4cd07d} .t-mid .tag{color:#4aa8ff} .t-lo .tag{color:#ffb340} }
+  .prio{background:var(--card); border-radius:var(--radius); padding:22px; margin-top:12px}
+  .prio h3{margin:0 0 4px; font-size:19px}
+  .prio ol{margin:10px 0 0; padding-left:20px}
+  .prio li{margin:10px 0; line-height:1.45; font-size:15px}
+  .prio li .muted{font-size:13px}
+  @media (max-width:760px){ .qgrid{grid-template-columns:minmax(0,1fr)} }
+
   .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:980px; font-size:14px; z-index:20; opacity:0; transition:opacity .25s; pointer-events:none}
   .toast.show{opacity:1}
 
@@ -369,6 +400,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="questions.js"></script>
+<script src="suggestions.js"></script>
 <script>
   setTimeout(() => { const v = document.getElementById("vLoading");
     if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
@@ -440,6 +472,39 @@ function profileCards(){
   }).join("");
 }
 
+function itemCards(groups, partKey){
+  const findings = [];
+  const cards = groups.flatMap(g => g.items).map(([code, text]) => {
+    const { f, n, wm } = itemStats(code);
+    const tier = tierOf(wm), t = TIERS[tier], tip = (SUGGEST[code] || {})[tier] || "";
+    const max = Math.max(1, ...f.slice(1));
+    findings.push(`${code}. ${text}\nRatings 1–5: ${[1,2,3,4,5].map(v => `${v}=${f[v]}`).join(", ")} · WM ${f2(wm)} (${interpret(wm)[0]})\n${t.label}: ${tip}`);
+    const cols = [1,2,3,4,5].map(v => `<div class="dcol d${v}">
+        <span class="cnt">${f[v]}</span>
+        <div class="dbar" title="${SCALE[v-1]}: ${f[v]}"><i style="height:${(f[v]/max*100).toFixed(1)}%"></i></div>
+        <span class="lab"><b>${v}</b>${SCALE[v-1]}</span>
+        <span class="pct">${n ? Math.round(f[v]/n*100) : 0}%</span></div>`).join("");
+    return `<div class="qcard">
+      <div class="qtop"><span class="code">${code}</span><span class="wm"><b>${f2(wm)}</b>${viChip(wm)}</span></div>
+      <p class="qstmt">${esc(text)}</p>
+      <div class="dist" role="img" aria-label="${code} ratings: ${[1,2,3,4,5].map(v => `${f[v]} rated ${v}`).join(", ")}">${cols}</div>
+      <div class="suggest ${t.cls}"><span class="tag">What this suggests · ${t.label}</span>${esc(tip)}</div>
+    </div>`;
+  }).join("");
+  window.__findings = window.__findings || {}; window.__findings[partKey] = findings.join("\n\n");
+  return `<div class="sub-head"><h3>Question by question</h3><button class="btn sm light" data-findings="${partKey}">Copy findings</button></div>
+    <div class="qgrid">${cards}</div>`;
+}
+
+function priorities(){
+  const all = ALL_ITEMS.map(([code, text]) => ({ code, text, wm: itemStats(code).wm })).filter(x => x.wm);
+  const low = [...all].sort((a, b) => a.wm - b.wm).slice(0, 3);
+  const allStrong = low.every(x => tierOf(x.wm) === "hi");
+  return `<div class="prio"><h3>${allStrong ? "Every item is rated a strength." : "Top priorities to improve"}</h3>
+    <p class="muted" style="margin:0;font-size:14px">${allStrong ? "These are the lowest-rated items, still in the Strongly Agree range." : "The three lowest-rated items across UI and UX, with what each suggests."}</p>
+    <ol>${low.map(x => `<li><b>${x.code}</b> · ${esc(x.text)} <span class="muted">(WM ${f2(x.wm)}, ${interpret(x.wm)[0]})</span><br>${esc((SUGGEST[x.code] || {})[tierOf(x.wm)] || "")}</li>`).join("")}</ol></div>`;
+}
+
 const who = r => r.respondent_name ? esc(r.respondent_name) : "Anonymous";
 
 function commentsHTML(key, title){
@@ -493,12 +558,13 @@ function render(){
       ${tile("Overall", f2(overall), viChip(overall))}
     </div>
     <div class="legend"><span><b>Scale:</b></span><span>4.21–5.00 Strongly Agree</span><span>3.41–4.20 Agree</span><span>2.61–3.40 Neutral</span><span>1.81–2.60 Disagree</span><span>1.00–1.80 Strongly Disagree</span></div>
+    ${priorities()}
 
     <div class="sec"><div class="sec-head"><div><p class="eyebrow">Part II · User Interface</p><h2>How it looks.</h2></div>
-      <button class="btn sm light" data-copy="ui">Copy table</button></div>${ui.html}</div>
+      <button class="btn sm light" data-copy="ui">Copy table</button></div>${ui.html}${itemCards(UI_GROUPS, "ui")}</div>
 
     <div class="sec"><div class="sec-head"><div><p class="eyebrow">Part III · User Experience</p><h2>How it works.</h2></div>
-      <button class="btn sm light" data-copy="ux">Copy table</button></div>${ux.html}</div>
+      <button class="btn sm light" data-copy="ux">Copy table</button></div>${ux.html}${itemCards(UX_GROUPS, "ux")}</div>
 
     <div class="sec"><div class="sec-head"><div><p class="eyebrow">Part I</p><h2>Respondent profile.</h2></div></div>
       <div class="profile">${profileCards()}</div></div>
@@ -530,8 +596,8 @@ async function load(){
 }
 
 /* ---------- actions ---------- */
-function copyText(text){
-  const done = () => toast("Table copied. Paste it into Word or Excel.");
+function copyText(text, msg){
+  const done = () => toast(msg);
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(done).catch(() => fallback());
   fallback();
   function fallback(){ const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
@@ -550,7 +616,9 @@ function exportCSV(){
 
 $("dashBody").addEventListener("click", async e => {
   const copy = e.target.closest("[data-copy]");
-  if (copy) return copyText(window.__tsv[copy.dataset.copy]);
+  if (copy) return copyText(window.__tsv[copy.dataset.copy], "Table copied. Paste it into Word or Excel.");
+  const fnd = e.target.closest("[data-findings]");
+  if (fnd) return copyText(window.__findings[fnd.dataset.findings], "Findings copied. Paste them into your paper.");
   const box = e.target.closest(".resp"); if (!box) return;
   const q = s => box.querySelector(s);
   const ask = on => { q(".del-ask").hidden = q(".del-yes").hidden = q(".del-cancel").hidden = !on; q(".del-start").hidden = on; };

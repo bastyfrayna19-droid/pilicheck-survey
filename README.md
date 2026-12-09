@@ -39,6 +39,8 @@ These config values are not secret. It's normal for them to be in public code, b
 
 - **Summary:** number of respondents, plus the overall UI, UX and combined weighted means with their interpretation.
 - **Part II and Part III tables:** frequency of each rating (SA, A, N, D, SD), weighted mean and interpretation for every item, every indicator and the whole part. **Copy table** copies it in a format you can paste into Word or Excel for Chapter 4.
+- **Question by question:** for every item, a chart of how many people chose each rating from 1 to 5, its weighted mean, and **what this suggests**: a recommendation that changes with the rating (Strength, Minor improvement, or Needs improvement). **Copy findings** copies them as text for your paper. Edit the wording in `suggestions.js`.
+- **Top priorities:** the three lowest-rated items, with what each suggests.
 - **Respondent profile:** count and percentage for sex, age, role, years of experience and how they used PiliCheck.
 - **Comments:** all UI and UX comments.
 - **Respondents:** each person's full answers, with search and delete (for removing test responses).
@@ -51,6 +53,7 @@ These config values are not secret. It's normal for them to be in public code, b
 | `index.html` | The survey |
 | `results.html` | The private results dashboard |
 | `questions.js` | All survey questions, shared by both pages. Edit questions here only. |
+| `suggestions.js` | The recommendation shown for each item at each rating level |
 | `db.js` | Connection to Firebase (database and Google sign-in) |
 | `firebase-config.js` | Your Firebase project settings and the owner email |
 | `firestore.rules` | Database security rules. Paste into the Firebase console. |
