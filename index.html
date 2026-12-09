@@ -45,6 +45,14 @@
   .brand{display:flex; align-items:center; gap:8px; font-weight:600; font-size:17px}
   .brand svg{color:var(--green)}
   .nav-step{font-size:13px; color:var(--muted)}
+  .nav-right{display:flex; align-items:center; gap:14px}
+  .nav-app{font-size:13px; color:#fff; background:var(--blue); text-decoration:none; padding:5px 12px; border-radius:980px; font-weight:500; white-space:nowrap}
+  .nav-app:hover{background:var(--blue-hover)}
+  .hero-cta{margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:10px}
+  .hero-cta .btn{text-decoration:none}
+  .hint{margin:0; font-size:14px; color:var(--muted)}
+  .step-error a{color:var(--blue); font-weight:500}
+  @media (max-width:420px){.nav-step{display:none}}
   .progress{height:2px; background:transparent}
   .progress > div{height:100%; width:0; background:var(--blue); transition:width .5s cubic-bezier(.28,.11,.32,1)}
 
@@ -151,6 +159,7 @@
   .done h2{font-size:clamp(44px,9vw,64px); font-weight:700; letter-spacing:-.035em; margin:0}
   .done p{color:var(--muted); font-size:19px; max-width:520px; margin:14px auto 0}
   .status{font-size:15px !important}
+  .status.ok{color:var(--green) !important; font-weight:500}
 
   footer{max-width:760px; margin:40px auto 0; padding:22px 22px 48px; border-top:1px solid var(--line);
     font-size:12px; color:var(--faint); line-height:1.6}
@@ -175,7 +184,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-8.5 5.5-14.5 15-16-1 10-7 16-15 16Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       PiliCheck
     </span>
-    <span class="nav-step" id="navStep">Survey</span>
+    <span class="nav-right"><span class="nav-step" id="navStep">Survey</span><a class="nav-app app-link" href="https://pilicheck.vercel.app" target="_blank" rel="noopener">Open app ↗</a></span>
   </div>
   <div class="progress"><div id="bar"></div></div>
 </header>
@@ -194,6 +203,10 @@
         <span class="pill">About 5 minutes</span>
         <span class="pill">20 rated items</span>
         <span class="pill">For IT professionals · 4–5 years experience</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn lg app-link" href="https://pilicheck.vercel.app" target="_blank" rel="noopener">Open PiliCheck ↗</a>
+        <p class="hint">Opens the app in a new tab. Try it, then come back here to answer.</p>
       </div>
     </div>
 
@@ -295,6 +308,12 @@ const CONFIG = {
   // Optional: Google Apps Script Web App URL to also log every response in Google Sheets.
   // Leave "" to use email only. See README → "Optional: Google Sheets".
   sheetsWebAppUrl: "",
+
+  // The PiliCheck app. Every "Open PiliCheck" button links here.
+  appUrl: "https://pilicheck.vercel.app",
+
+  // Seconds to wait for the email service before saving the response for a later retry.
+  sendTimeoutSeconds: 25,
 
   // Only respondents who choose one of these experience options can continue.
   allowedExperience: ["4–5 years"],
@@ -421,9 +440,10 @@ function show(i){
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 
-function stepError(step, msg, target){
+function stepError(step, msg, target, html){
   const err = step.querySelector(".step-error");
-  err.textContent = msg; err.hidden = false;
+  if (html) err.innerHTML = msg; else err.textContent = msg;
+  err.hidden = false;
   if (target) target.scrollIntoView({ behavior:"smooth", block:"center" });
 }
 
@@ -461,7 +481,7 @@ form.querySelectorAll("[data-next]").forEach(b=> b.addEventListener("click", ()=
   if (!validate(step)) return;
   if (current === 1){
     if (form.elements.tried.value === "No")
-      return stepError(step, "This evaluation requires hands-on use of PiliCheck. Please try the app first, then return to this survey.", step.querySelector('[data-name="tried"]'));
+      return stepError(step, `This evaluation requires hands-on use of PiliCheck. <a href="${esc(CONFIG.appUrl)}" target="_blank" rel="noopener">Open PiliCheck ↗</a> to try it first, then return to this survey.`, step.querySelector('[data-name="tried"]'), true);
     if (!CONFIG.allowedExperience.includes(form.elements.it_experience.value))
       return stepError(step, "Thank you for your interest. This evaluation is limited to IT professionals with 4–5 years of experience.", step.querySelector('[data-name="it_experience"]'));
   }
@@ -517,66 +537,99 @@ function buildEntry(){
   return { id, email, sheet };
 }
 
+async function postJSON(url, body, opts={}){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=> ctrl.abort(), CONFIG.sendTimeoutSeconds * 1000);
+  try{ return await fetch(url, { method:"POST", body, signal:ctrl.signal, ...opts }); }
+  finally{ clearTimeout(timer); }
+}
+
 async function send(entry){
   if (CONFIG.sheetsWebAppUrl && !entry.sheetSent){
     try{
-      await fetch(CONFIG.sheetsWebAppUrl, { method:"POST", mode:"no-cors",
-        headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(entry.sheet) });
+      await postJSON(CONFIG.sheetsWebAppUrl, JSON.stringify(entry.sheet), { mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" } });
       entry.sheetSent = true;
+      updateQueued(entry);
     }catch(e){ /* retried with the queue */ }
   }
-  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.email)}`, {
-    method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
-    body: JSON.stringify(entry.email),
-  });
+  const res = await postJSON(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.email)}`, JSON.stringify(entry.email),
+    { headers:{ "Content-Type":"application/json", "Accept":"application/json" } });
   const data = await res.json().catch(()=> ({}));
   if (!res.ok || String(data.success) !== "true") throw new Error(data.message || `HTTP ${res.status}`);
 }
 
+/* Every response is saved in this browser first, then removed once the email service confirms it.
+   Nothing is lost if the connection drops or the page is closed mid-send. */
 const loadQ = () => { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch { return []; } };
 const saveQ = q => { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch {} };
+const isQueued = id => loadQ().some(x => x.id === id);
+function updateQueued(entry){ saveQ(loadQ().map(x => x.id === entry.id ? entry : x)); }
+function removeQueued(id){ saveQ(loadQ().filter(x => x.id !== id)); }
 
 function updatePending(){
   const n = loadQ().length, el = document.getElementById("pendingNote");
   el.hidden = !n;
-  el.textContent = n ? `${n} response${n>1?"s":""} saved on this device, waiting to send. Keep this page open when you're online.` : "";
+  el.textContent = n ? `${n} response${n>1?"s":""} saved in this browser, not yet delivered. ${navigator.onLine ? "Retrying automatically." : "Will send when you're back online."}` : "";
 }
 
-async function flushQ(){
-  const q = loadQ();
-  if (!q.length || !navigator.onLine) return updatePending();
-  const left = [];
-  for (const e of q){ try { await send(e); } catch { left.push(e); } }
-  saveQ(left); updatePending();
+let flushing = null;
+function flushQ(){
+  if (flushing) return flushing;            // never run two send loops at once (prevents duplicates)
+  flushing = (async ()=>{
+    for (const e of loadQ()){
+      if (!navigator.onLine) break;
+      try { await send(e); removeQueued(e.id); }
+      catch(err){ console.warn("Not sent yet:", e.id, err.message); }
+    }
+  })().finally(()=>{ flushing = null; updatePending(); });
+  return flushing;
 }
 
-form.addEventListener("submit", async e=>{
-  e.preventDefault();
-  const step = steps[current];
-  if (!validate(step)) return;
-  const btn = document.getElementById("submitBtn");
+async function deliver(id){
   const status = document.getElementById("sendStatus");
-  btn.disabled = true; btn.textContent = "Sending…";
-  const entry = buildEntry();
-  try{
-    await send(entry);
-    status.textContent = `Response ${entry.id} sent.`;
-  }catch(err){
-    console.warn("Send failed, queued:", err);
-    const q = loadQ(); q.push(entry); saveQ(q); updatePending();
-    status.textContent = "Your answers are saved on this device and will be sent automatically once you're back online.";
-  }finally{
-    btn.disabled = false; btn.textContent = "Submit";
+  status.className = "status";
+  status.textContent = "Sending your response…";
+  await flushQ();
+  if (isQueued(id)) await flushQ();          // a loop that started before this submit wouldn't include it
+  if (!isQueued(id)){
+    status.textContent = `✓ Response ${id} delivered.`;
+    status.classList.add("ok");
+  } else {
+    status.textContent = "We couldn't reach the server just now. Your answers are saved in this browser. Please keep this page open while we retry, or reopen this link later to finish sending.";
+    retryUntilSent(id);
   }
+}
+
+function retryUntilSent(id){
+  const status = document.getElementById("sendStatus");
+  const t = setInterval(async ()=>{
+    if (!isQueued(id)){ clearInterval(t); return; }
+    await flushQ();
+    if (!isQueued(id)){ clearInterval(t); status.textContent = `✓ Response ${id} delivered.`; status.classList.add("ok"); }
+  }, 30000);
+}
+
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  if (!validate(steps[current])) return;
+  const btn = document.getElementById("submitBtn");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const entry = buildEntry();
+  const q = loadQ(); q.push(entry); saveQ(q);   // saved before sending
   show(steps.length - 1);
+  btn.disabled = false;
+  deliver(entry.id);
 });
 
 document.getElementById("againBtn").addEventListener("click", ()=>{
   form.reset();
   form.querySelectorAll(".missing").forEach(q=>q.classList.remove("missing"));
+  document.getElementById("sendStatus").textContent = "";
   show(0);
 });
 
+document.querySelectorAll(".app-link").forEach(a => a.href = CONFIG.appUrl);
 window.addEventListener("online", flushQ);
 updatePending();
 flushQ();
