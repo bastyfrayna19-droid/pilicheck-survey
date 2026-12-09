@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PiliCheck Survey · User Interface &amp; User Experience</title>
+<meta name="description" content="IT professional evaluation of the user interface and user experience of PiliCheck. About 5 minutes.">
+<meta property="og:title" content="PiliCheck Survey">
+<meta property="og:description" content="Evaluate the UI and UX of PiliCheck, an AI-assisted pili leaf disease app. For IT professionals, about 5 minutes.">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --text:#1d1d1f; --muted:#6e6e73; --faint:#86868b;
+    --line:rgba(0,0,0,.10); --field:#f5f5f7;
+    --blue:#0071e3; --blue-hover:#0077ed; --red:#ff3b30; --green:#1f9d55;
+    --nav:rgba(245,245,247,.72); --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --muted:#a1a1a6; --faint:#8e8e93;
+      --line:rgba(255,255,255,.14); --field:#2c2c2e;
+      --blue:#2997ff; --blue-hover:#4aa8ff; --nav:rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.47; letter-spacing:-.022em;
+    -webkit-font-smoothing:antialiased;
+  }
+  [hidden]{display:none !important}
+
+  /* Nav */
+  .nav{position:sticky; top:0; z-index:10; background:var(--nav);
+    backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:760px; margin:0 auto; height:52px; padding:0 22px;
+    display:flex; align-items:center; justify-content:space-between}
+  .brand{display:flex; align-items:center; gap:8px; font-weight:600; font-size:17px}
+  .brand svg{color:var(--green)}
+  .nav-step{font-size:13px; color:var(--muted)}
+  .progress{height:2px; background:transparent}
+  .progress > div{height:100%; width:0; background:var(--blue); transition:width .5s cubic-bezier(.28,.11,.32,1)}
+
+  main{max-width:760px; margin:0 auto; padding:0 22px}
+  .step{animation:fade .5s cubic-bezier(.28,.11,.32,1)}
+  @keyframes fade{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+
+  /* Hero */
+  .hero{text-align:center; padding:72px 0 40px}
+  .eyebrow{font-size:14px; font-weight:600; color:var(--muted); letter-spacing:-.01em; margin:0 0 10px}
+  .hero h1{font-size:clamp(56px,12vw,104px); line-height:1.02; font-weight:700; letter-spacing:-.04em; margin:0;
+    background:linear-gradient(100deg,#1f9d55 0%,#7bbf3a 45%,#b8860b 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .hero .lead{font-size:clamp(21px,3.4vw,28px); line-height:1.2; font-weight:600; letter-spacing:-.02em; margin:18px auto 0; max-width:600px}
+  .hero .sub{color:var(--muted); font-size:17px; margin:14px auto 0; max-width:560px}
+  .meta{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:26px}
+  .pill{font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--line); padding:6px 12px; border-radius:980px}
+
+  /* Section heads */
+  .part-head{padding:56px 0 24px}
+  .part-head h2{font-size:clamp(34px,6vw,48px); line-height:1.08; font-weight:700; letter-spacing:-.03em; margin:0}
+  .part-head p{color:var(--muted); margin:12px 0 0; font-size:19px; line-height:1.4}
+  .part-head .fil{font-size:15px; margin-top:6px}
+  .scale-key{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:18px; font-size:13px; color:var(--muted)}
+  .scale-key b{color:var(--text); font-weight:600}
+
+  .group{margin:34px 0 12px}
+  .group .eyebrow{margin:0 0 2px; color:var(--faint); font-size:12px; text-transform:uppercase; letter-spacing:.06em}
+  .group h3{margin:0; font-size:24px; font-weight:600; letter-spacing:-.02em}
+
+  /* Cards */
+  .card,.q{background:var(--card); border-radius:var(--radius); padding:24px; margin-bottom:12px;
+    border:1px solid transparent; transition:box-shadow .25s, border-color .25s}
+  .q.missing{border-color:var(--red); box-shadow:0 0 0 3px rgba(255,59,48,.15)}
+  .q-code{font-size:12px; font-weight:600; color:var(--faint); letter-spacing:.04em}
+  .stmt{margin:4px 0 0; font-size:19px; line-height:1.36; font-weight:500; letter-spacing:-.02em}
+  .fil{margin:4px 0 0; color:var(--muted); font-size:15px; line-height:1.4}
+  .label{display:block; font-size:17px; font-weight:600}
+  .req{color:var(--red); font-weight:500}
+  .opt-tag{color:var(--faint); font-weight:400; font-size:14px}
+
+  /* Likert */
+  .likert{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:18px}
+  .opt{position:relative; display:block}
+  .opt input{position:absolute; opacity:0; inset:0; margin:0; pointer-events:none}
+  .box{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    min-height:76px; padding:10px 4px; border-radius:14px; border:1px solid var(--line);
+    background:var(--field); cursor:pointer; user-select:none;
+    transition:background .2s, border-color .2s, transform .12s, color .2s}
+  .box:hover{border-color:var(--blue)}
+  .box:active{transform:scale(.97)}
+  .box .n{font-size:21px; font-weight:600; letter-spacing:-.01em}
+  .box .t{font-size:11.5px; line-height:1.2; color:var(--muted); text-align:center; letter-spacing:-.005em}
+  .opt input:checked + .box{background:var(--blue); border-color:var(--blue); color:#fff}
+  .opt input:checked + .box .t{color:rgba(255,255,255,.88)}
+  .opt input:focus-visible + .box{outline:3px solid rgba(0,113,227,.45); outline-offset:2px}
+  .ends{display:none; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted)}
+
+  /* Chips */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .chip{position:relative}
+  .chip input{position:absolute; opacity:0; inset:0; margin:0; pointer-events:none}
+  .chip span{display:inline-block; padding:10px 18px; border-radius:980px; border:1px solid var(--line);
+    background:var(--field); font-size:15px; cursor:pointer; user-select:none; transition:background .2s,border-color .2s,color .2s}
+  .chip span:hover{border-color:var(--blue)}
+  .chip input:checked + span{background:var(--blue); border-color:var(--blue); color:#fff}
+  .chip input:focus-visible + span{outline:3px solid rgba(0,113,227,.45); outline-offset:2px}
+
+  /* Inputs */
+  input[type=text], textarea{width:100%; margin-top:12px; font:inherit; font-size:17px; color:var(--text);
+    background:var(--field); border:1px solid var(--line); border-radius:12px; padding:14px 16px; outline:none;
+    transition:border-color .2s, box-shadow .2s; -webkit-appearance:none}
+  textarea{min-height:110px; resize:vertical; line-height:1.4}
+  input[type=text]:focus, textarea:focus{border-color:var(--blue); box-shadow:0 0 0 4px rgba(0,113,227,.18)}
+  ::placeholder{color:var(--faint)}
+
+  /* Consent */
+  .card h3{margin:0 0 8px; font-size:21px; letter-spacing:-.02em}
+  .card p{margin:0 0 12px; color:var(--muted); font-size:16px}
+  .card ul{margin:0 0 4px; padding-left:20px; color:var(--muted); font-size:16px}
+  .card li{margin:4px 0}
+  .check{display:flex; gap:12px; align-items:flex-start; cursor:pointer}
+  .check input{width:22px; height:22px; margin:2px 0 0; accent-color:var(--blue); flex:none}
+
+  /* Buttons */
+  .actions{display:flex; justify-content:space-between; align-items:center; gap:12px; margin:32px 0 24px}
+  .actions.center{justify-content:center}
+  .btn{font:inherit; font-size:17px; font-weight:500; border:0; border-radius:980px; padding:12px 26px;
+    background:var(--blue); color:#fff; cursor:pointer; transition:background .2s, transform .12s, opacity .2s;
+    display:inline-flex; align-items:center; gap:6px; letter-spacing:-.01em}
+  .btn:hover{background:var(--blue-hover)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.5; cursor:default}
+  .btn.ghost{background:transparent; color:var(--blue); padding-left:6px; padding-right:6px}
+  .btn.ghost:hover{text-decoration:underline}
+  .btn.lg{font-size:19px; padding:15px 32px}
+  .step-error{color:var(--red); font-size:15px; text-align:center; margin:0 0 -8px}
+
+  /* Done */
+  .done{text-align:center; padding:96px 0 40px}
+  .done .badge{width:84px; height:84px; border-radius:50%; background:var(--green); color:#fff;
+    display:grid; place-items:center; margin:0 auto 24px; animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.4); opacity:0} to{transform:scale(1); opacity:1}}
+  .done h2{font-size:clamp(44px,9vw,64px); font-weight:700; letter-spacing:-.035em; margin:0}
+  .done p{color:var(--muted); font-size:19px; max-width:520px; margin:14px auto 0}
+  .status{font-size:15px !important}
+
+  footer{max-width:760px; margin:40px auto 0; padding:22px 22px 48px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--faint); line-height:1.6}
+  .pending{color:#b26a00; font-weight:500}
+
+  @media (max-width:600px){
+    .card,.q{padding:20px 18px}
+    .stmt{font-size:18px}
+    .box{min-height:52px}
+    .box .t{display:none}
+    .ends{display:flex}
+    .hero{padding-top:56px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <span class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-8.5 5.5-14.5 15-16-1 10-7 16-15 16Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PiliCheck
+    </span>
+    <span class="nav-step" id="navStep">Survey</span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+</header>
+
+<main>
+<form id="survey" novalidate autocomplete="off">
+
+  <!-- STEP 0 · WELCOME + CONSENT -->
+  <section class="step" data-title="Welcome">
+    <div class="hero">
+      <p class="eyebrow">IT Professional Evaluation · Statement of the Problem 1</p>
+      <h1>PiliCheck.</h1>
+      <p class="lead">How does it look. How does it work.</p>
+      <p class="sub">As an IT professional, please evaluate the <b>User Interface (UI)</b> and <b>User Experience (UX)</b> of PiliCheck, an AI-assisted mobile app that analyzes images of pili leaves to detect diseases.</p>
+      <div class="meta">
+        <span class="pill">About 5 minutes</span>
+        <span class="pill">20 rated items</span>
+        <span class="pill">For IT professionals · 4–5 years experience</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Before you begin</h3>
+      <p>This survey is part of the study <i>AI-Assisted Image Analysis for Pili Leaf (Canarium ovatum) Diseases</i>, conducted by STEM students of Mary's Child Science Oriented School, Daraga, Albay. It answers Statement of the Problem 1: how PiliCheck operates in terms of its user interface and user experience.</p>
+      <ul>
+        <li>Respondents are IT professionals with 4–5 years of experience who have tried PiliCheck.</li>
+        <li>Participation is voluntary. You may stop at any time.</li>
+        <li>Your answers are kept confidential and used only for this research, in line with the Data Privacy Act of 2012 (RA 10173).</li>
+      </ul>
+    </div>
+    <div class="q" data-name="consent">
+      <label class="check">
+        <input type="checkbox" name="consent" value="Agreed" required>
+        <span><b>I have read the information above and agree to take part in this evaluation.</b></span>
+      </label>
+    </div>
+
+    <p class="step-error" hidden></p>
+    <div class="actions center"><button type="button" class="btn lg" data-next>Get started</button></div>
+  </section>
+
+  <!-- STEP 1 · PROFILE -->
+  <section class="step" data-title="Part I · Profile" hidden>
+    <div class="part-head">
+      <p class="eyebrow">Part I</p>
+      <h2>About you.</h2>
+      <p>A few details about your professional background.</p>
+    </div>
+    <div id="profileFields"></div>
+    <p class="step-error" hidden></p>
+    <div class="actions"><button type="button" class="btn ghost" data-back>‹ Back</button><button type="button" class="btn" data-next>Continue</button></div>
+  </section>
+
+  <!-- STEP 2 · UI -->
+  <section class="step" data-title="Part II · User Interface" hidden>
+    <div class="part-head">
+      <p class="eyebrow">Part II · User Interface</p>
+      <h2>How it looks.</h2>
+      <p>Evaluate the visual and interactive elements of PiliCheck: its screens, layout, navigation, typography, icons, and feedback.</p>
+      <div class="scale-key"><span><b>1</b> Strongly Disagree</span><span><b>2</b> Disagree</span><span><b>3</b> Neutral</span><span><b>4</b> Agree</span><span><b>5</b> Strongly Agree</span></div>
+    </div>
+    <div id="uiItems"></div>
+    <p class="step-error" hidden></p>
+    <div class="actions"><button type="button" class="btn ghost" data-back>‹ Back</button><button type="button" class="btn" data-next>Continue</button></div>
+  </section>
+
+  <!-- STEP 3 · UX -->
+  <section class="step" data-title="Part III · User Experience" hidden>
+    <div class="part-head">
+      <p class="eyebrow">Part III · User Experience</p>
+      <h2>How it works.</h2>
+      <p>Evaluate the overall experience of using PiliCheck: ease of use, efficiency, reliability, usefulness, and satisfaction.</p>
+      <div class="scale-key"><span><b>1</b> Strongly Disagree</span><span><b>2</b> Disagree</span><span><b>3</b> Neutral</span><span><b>4</b> Agree</span><span><b>5</b> Strongly Agree</span></div>
+    </div>
+    <div id="uxItems"></div>
+    <div class="q" style="margin-top:28px">
+      <label class="label" for="ui_comments">Comments on the User Interface <span class="opt-tag">Optional</span></label>
+      <textarea id="ui_comments" name="ui_comments" placeholder="Strengths, issues, or recommended UI improvements"></textarea>
+    </div>
+    <div class="q">
+      <label class="label" for="ux_comments">Comments on the User Experience <span class="opt-tag">Optional</span></label>
+      <textarea id="ux_comments" name="ux_comments" placeholder="Strengths, issues, or recommended UX improvements"></textarea>
+    </div>
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="step-error" hidden></p>
+    <div class="actions"><button type="button" class="btn ghost" data-back>‹ Back</button><button type="submit" class="btn" id="submitBtn">Submit</button></div>
+  </section>
+
+  <!-- STEP 4 · DONE -->
+  <section class="step" data-title="Done" hidden>
+    <div class="done">
+      <div class="badge"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>Thank you.</h2>
+      <p>Your expert evaluation helps us assess and improve PiliCheck's interface and experience.</p>
+      <p class="status" id="sendStatus"></p>
+      <div class="actions center"><button type="button" class="btn ghost" id="againBtn">Submit another response</button></div>
+    </div>
+  </section>
+
+</form>
+</main>
+
+<footer>
+  <div id="credits"></div>
+  <div id="pendingNote" class="pending" hidden></div>
+</footer>
+
+<script>
+/* ============================================================
+   SETTINGS: edit these values
+   ============================================================ */
+const CONFIG = {
+  // Responses are emailed here through FormSubmit.co.
+  // After you activate it, you can swap this for the random alias FormSubmit gives you (see README).
+  email: "basty15frayna@gmail.com",
+
+  // Optional: Google Apps Script Web App URL to also log every response in Google Sheets.
+  // Leave "" to use email only. See README → "Optional: Google Sheets".
+  sheetsWebAppUrl: "",
+
+  // Only respondents who choose one of these experience options can continue.
+  allowedExperience: ["4–5 years"],
+
+  researchers: "Frayna, Mendoza, Morada & Reolo",
+  school: "STEM 4 · Mary's Child Science Oriented School · Daraga, Albay",
+};
+
+/* ============================================================
+   QUESTIONNAIRE CONTENT
+   ============================================================ */
+const SCALE = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"];
+
+const PROFILE = [
+  { name:"tried", label:"Have you used or tested PiliCheck before answering this survey?", type:"chips", options:["Yes","No"] },
+  { name:"respondent_name", label:"Name", type:"text", optional:true, placeholder:"You may leave this blank" },
+  { name:"sex", label:"Sex", type:"chips", options:["Male","Female","Prefer not to say"] },
+  { name:"age", label:"Age", type:"chips", options:["21–25","26–30","31–35","36–40","41 and above"] },
+  { name:"role", label:"Current role / specialization", type:"chips", options:["Software Developer / Engineer","Mobile App Developer","Web Developer","UI/UX Designer","QA / Software Tester","Systems Analyst","IT Instructor / Faculty","Other IT role"] },
+  { name:"it_experience", label:"Years of professional experience in IT", type:"chips", options:["Less than 4 years","4–5 years","More than 5 years"] },
+  { name:"device", label:"Device used to evaluate PiliCheck", type:"chips", options:["Android phone","iPhone","Tablet","Emulator / computer"] },
+];
+
+const UI_GROUPS = [
+  { title:"Visual Design & Aesthetics", items:[
+    ["UI1","The visual design (color scheme, icons, and imagery) is attractive and appropriate to the app's purpose."],
+    ["UI2","The interface follows a minimalist design, with no irrelevant or unnecessary elements."],
+  ]},
+  { title:"Layout & Navigation", items:[
+    ["UI3","The screen layout is well organized, with a clear visual hierarchy."],
+    ["UI4","Navigation between screens (e.g., home, image capture or upload, results) is intuitive and predictable."],
+    ["UI5","Interactive elements (buttons and controls) are appropriately sized and placed for touch input."],
+  ]},
+  { title:"Consistency & Standards", items:[
+    ["UI6","Design elements (typography, colors, button styles, and icons) are consistent across all screens."],
+    ["UI7","The interface follows established mobile platform conventions (e.g., Android or iOS design guidelines)."],
+  ]},
+  { title:"Readability & Clarity", items:[
+    ["UI8","Text is legible, with adequate font size and color contrast."],
+    ["UI9","Labels, icons, and instructions are clear and unambiguous."],
+  ]},
+  { title:"Feedback & System Status", items:[
+    ["UI10","The interface gives clear visual feedback on user actions and system status (e.g., processing indicators and result display)."],
+  ]},
+];
+
+const UX_GROUPS = [
+  { title:"Ease of Use & Learnability", items:[
+    ["UX1","The app is easy to use without prior training or instructions."],
+    ["UX2","A new user can quickly learn the core workflow (capture or upload a leaf image, then view the result)."],
+  ]},
+  { title:"Efficiency & Performance", items:[
+    ["UX3","The main task can be completed in a minimal number of steps."],
+    ["UX4","The app responds quickly and returns analysis results within an acceptable time."],
+  ]},
+  { title:"Reliability & Error Handling", items:[
+    ["UX5","The app runs stably, without crashes, freezes, or unexpected behavior."],
+    ["UX6","The app prevents errors and gives helpful messages when problems occur (e.g., an invalid or blurry image)."],
+  ]},
+  { title:"Usefulness", items:[
+    ["UX7","The analysis results are presented in a way that is easy to understand and act on."],
+    ["UX8","The app's features effectively support its purpose of identifying pili leaf diseases."],
+  ]},
+  { title:"Overall Satisfaction", items:[
+    ["UX9","Overall, PiliCheck provides a positive and satisfying user experience."],
+    ["UX10","Overall, PiliCheck meets the standards of a well-designed mobile application."],
+  ]},
+];
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function profileHTML(f){
+  const req = f.optional ? ' <span class="opt-tag">Optional</span>' : ' <span class="req">*</span>';
+  if (f.type === "text"){
+    return `<div class="q" data-name="${f.name}">
+      <label class="label" for="f_${f.name}">${esc(f.label)}${req}</label>
+      <input type="text" id="f_${f.name}" name="${f.name}" placeholder="${esc(f.placeholder||"")}" ${f.optional?"":"required"}>
+    </div>`;
+  }
+  return `<div class="q" data-name="${f.name}" role="radiogroup" aria-label="${esc(f.label)}">
+    <span class="label">${esc(f.label)}${req}</span>
+    <div class="chips">${f.options.map(o=>`<label class="chip"><input type="radio" name="${f.name}" value="${esc(o)}" ${f.optional?"":"required"}><span>${esc(o)}</span></label>`).join("")}</div>
+  </div>`;
+}
+
+function likertHTML(groups){
+  const letters = "ABCDEFGH";
+  return groups.map((g,gi)=>`
+    <div class="group"><p class="eyebrow">${letters[gi]}</p><h3>${esc(g.title)}</h3></div>
+    ${g.items.map(([code,en])=>`
+      <div class="q" data-name="${code}">
+        <span class="q-code">${code}</span>
+        <p class="stmt">${esc(en)}</p>
+        <div class="likert" role="radiogroup" aria-label="${code}">
+          ${SCALE.map((t,i)=>`<label class="opt"><input type="radio" name="${code}" value="${i+1}" required aria-label="${i+1} ${t}"><span class="box"><span class="n">${i+1}</span><span class="t">${t}</span></span></label>`).join("")}
+        </div>
+        <div class="ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </div>`).join("")}
+  `).join("");
+}
+
+document.getElementById("profileFields").innerHTML = PROFILE.map(profileHTML).join("");
+document.getElementById("uiItems").innerHTML = likertHTML(UI_GROUPS);
+document.getElementById("uxItems").innerHTML = likertHTML(UX_GROUPS);
+document.getElementById("credits").textContent = `© ${new Date().getFullYear()} PiliCheck Research · ${CONFIG.researchers} · ${CONFIG.school}`;
+
+/* ============================================================
+   STEPS
+   ============================================================ */
+const form = document.getElementById("survey");
+const steps = [...form.querySelectorAll(".step")];
+const bar = document.getElementById("bar");
+const navStep = document.getElementById("navStep");
+let current = 0;
+
+function show(i){
+  steps.forEach((s,k)=> s.hidden = k !== i);
+  current = i;
+  navStep.textContent = steps[i].dataset.title;
+  bar.style.width = (i / (steps.length - 1) * 100) + "%";
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function stepError(step, msg, target){
+  const err = step.querySelector(".step-error");
+  err.textContent = msg; err.hidden = false;
+  if (target) target.scrollIntoView({ behavior:"smooth", block:"center" });
+}
+
+function validate(step){
+  const missing = [];
+  step.querySelectorAll(".q").forEach(q=>{
+    const req = q.querySelector("[required]");
+    if (!req) return;
+    let ok;
+    if (req.type === "radio") ok = !!q.querySelector("input:checked");
+    else if (req.type === "checkbox") ok = req.checked;
+    else ok = req.value.trim() !== "";
+    q.classList.toggle("missing", !ok);
+    if (!ok) missing.push(q);
+  });
+  if (missing.length){
+    stepError(step, `Please answer the ${missing.length} highlighted ${missing.length > 1 ? "items" : "item"}.`, missing[0]);
+    return false;
+  }
+  step.querySelector(".step-error").hidden = true;
+  return true;
+}
+
+form.addEventListener("change", e=>{
+  const q = e.target.closest(".q.missing");
+  if (q) q.classList.remove("missing");
+});
+form.addEventListener("input", e=>{
+  const q = e.target.closest(".q.missing");
+  if (q && e.target.value.trim()) q.classList.remove("missing");
+});
+
+form.querySelectorAll("[data-next]").forEach(b=> b.addEventListener("click", ()=>{
+  const step = steps[current];
+  if (!validate(step)) return;
+  if (current === 1){
+    if (form.elements.tried.value === "No")
+      return stepError(step, "This evaluation requires hands-on use of PiliCheck. Please try the app first, then return to this survey.", step.querySelector('[data-name="tried"]'));
+    if (!CONFIG.allowedExperience.includes(form.elements.it_experience.value))
+      return stepError(step, "Thank you for your interest. This evaluation is limited to IT professionals with 4–5 years of experience.", step.querySelector('[data-name="it_experience"]'));
+  }
+  show(current + 1);
+}));
+form.querySelectorAll("[data-back]").forEach(b=> b.addEventListener("click", ()=> show(current - 1)));
+
+/* ============================================================
+   SUBMISSION (FormSubmit → email, optional Google Sheets)
+   ============================================================ */
+const ALL_ITEMS = [...UI_GROUPS, ...UX_GROUPS].flatMap(g => g.items);
+const QKEY = "pilicheck_it_survey_queue_v1";
+
+function mean(codes, fd){
+  const v = codes.map(c => Number(fd.get(c))).filter(Boolean);
+  return v.length ? (v.reduce((a,b)=>a+b,0) / v.length).toFixed(2) : "";
+}
+
+function buildEntry(){
+  const fd = new FormData(form);
+  const now = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  const id = `PC-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}-${Math.random().toString(36).slice(2,5).toUpperCase()}`;
+  const stamp = now.toLocaleString("en-PH", { timeZone:"Asia/Manila", dateStyle:"medium", timeStyle:"short" });
+  const uiCodes = UI_GROUPS.flatMap(g=>g.items.map(i=>i[0]));
+  const uxCodes = UX_GROUPS.flatMap(g=>g.items.map(i=>i[0]));
+  const uiMean = mean(uiCodes, fd), uxMean = mean(uxCodes, fd);
+  const val = k => (fd.get(k) || "").toString().trim();
+
+  // Readable email (FormSubmit table template)
+  const email = {
+    _subject: `PiliCheck SOP 1 Survey Response · ${id}`,
+    _template: "table",
+    _captcha: "false",
+    _honey: val("_honey"),
+    "Response ID": id,
+    "Submitted (PH time)": stamp,
+    "Consent": val("consent"),
+  };
+  PROFILE.forEach(f => email[f.label] = val(f.name) || "—");
+  ALL_ITEMS.forEach(([code,en]) => { const v = val(code); email[`${code}: ${en}`] = v ? `${v} (${SCALE[v-1]})` : "—"; });
+  email["UI mean (Part II)"] = uiMean;
+  email["UX mean (Part III)"] = uxMean;
+  email["UI comments"] = val("ui_comments") || "—";
+  email["UX comments"] = val("ux_comments") || "—";
+
+  // Flat row for Google Sheets (numbers kept as numbers)
+  const sheet = { id, submitted: stamp, consent: val("consent") };
+  PROFILE.forEach(f => sheet[f.name] = val(f.name));
+  ALL_ITEMS.forEach(([code]) => sheet[code] = Number(val(code)) || "");
+  Object.assign(sheet, { ui_mean: Number(uiMean), ux_mean: Number(uxMean), ui_comments: val("ui_comments"), ux_comments: val("ux_comments") });
+
+  return { id, email, sheet };
+}
+
+async function send(entry){
+  if (CONFIG.sheetsWebAppUrl && !entry.sheetSent){
+    try{
+      await fetch(CONFIG.sheetsWebAppUrl, { method:"POST", mode:"no-cors",
+        headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(entry.sheet) });
+      entry.sheetSent = true;
+    }catch(e){ /* retried with the queue */ }
+  }
+  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.email)}`, {
+    method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
+    body: JSON.stringify(entry.email),
+  });
+  const data = await res.json().catch(()=> ({}));
+  if (!res.ok || String(data.success) !== "true") throw new Error(data.message || `HTTP ${res.status}`);
+}
+
+const loadQ = () => { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch { return []; } };
+const saveQ = q => { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch {} };
+
+function updatePending(){
+  const n = loadQ().length, el = document.getElementById("pendingNote");
+  el.hidden = !n;
+  el.textContent = n ? `${n} response${n>1?"s":""} saved on this device, waiting to send. Keep this page open when you're online.` : "";
+}
+
+async function flushQ(){
+  const q = loadQ();
+  if (!q.length || !navigator.onLine) return updatePending();
+  const left = [];
+  for (const e of q){ try { await send(e); } catch { left.push(e); } }
+  saveQ(left); updatePending();
+}
+
+form.addEventListener("submit", async e=>{
+  e.preventDefault();
+  const step = steps[current];
+  if (!validate(step)) return;
+  const btn = document.getElementById("submitBtn");
+  const status = document.getElementById("sendStatus");
+  btn.disabled = true; btn.textContent = "Sending…";
+  const entry = buildEntry();
+  try{
+    await send(entry);
+    status.textContent = `Response ${entry.id} sent.`;
+  }catch(err){
+    console.warn("Send failed, queued:", err);
+    const q = loadQ(); q.push(entry); saveQ(q); updatePending();
+    status.textContent = "Your answers are saved on this device and will be sent automatically once you're back online.";
+  }finally{
+    btn.disabled = false; btn.textContent = "Submit";
+  }
+  show(steps.length - 1);
+});
+
+document.getElementById("againBtn").addEventListener("click", ()=>{
+  form.reset();
+  form.querySelectorAll(".missing").forEach(q=>q.classList.remove("missing"));
+  show(0);
+});
+
+window.addEventListener("online", flushQ);
+updatePending();
+flushQ();
+show(0);
+</script>
+</body>
+</html>
