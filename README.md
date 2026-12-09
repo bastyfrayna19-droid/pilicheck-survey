@@ -69,7 +69,7 @@ If you add or remove questions, also update the field list in `firestore.rules` 
 
 **About the app:** PiliCheck is a progressive web app (PWA). Its main function (pili leaf disease detection) is not yet working. Respondents are told this on the first screen and at the start of Parts II and III, and they evaluate only the app's user interface and user experience, not detection accuracy.
 
-**Part I: Respondent Profile.** Used/tested PiliCheck (Yes/No), name (optional), sex, age, current role/specialization, years of professional IT experience, how they used PiliCheck (installed on phone, phone browser, tablet, laptop/desktop browser).
+**Part I: Respondent Profile.** Used/tested PiliCheck (Yes/No), full name (required), sex, age, current role/specialization, years of professional IT experience, how they used PiliCheck (installed on phone, phone browser, tablet, laptop/desktop browser).
 
 **Scale (Parts II–III):** 5-point Likert: 5 Strongly Agree · 4 Agree · 3 Neutral · 2 Disagree · 1 Strongly Disagree
 

@@ -3,7 +3,7 @@ const SCALE = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Ag
 
 const PROFILE = [
   { name:"tried", label:"Have you used or tested PiliCheck before answering this survey?", type:"chips", options:["Yes","No"] },
-  { name:"respondent_name", label:"Name", type:"text", optional:true, placeholder:"You may leave this blank" },
+  { name:"respondent_name", label:"Full name", type:"text", placeholder:"e.g., Juan Dela Cruz" },
   { name:"sex", label:"Sex", type:"chips", options:["Male","Female","Prefer not to say"] },
   { name:"age", label:"Age", type:"chips", options:["21–25","26–30","31–35","36–40","41 and above"] },
   { name:"role", label:"Current role / specialization", type:"chips", options:["Software Developer / Engineer","Web Developer","Mobile App Developer","UI/UX Designer","QA / Software Tester","Systems Analyst","IT Instructor / Faculty","Other IT role"] },
