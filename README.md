@@ -6,11 +6,11 @@ Survey site and private results dashboard for the research **AI-Assisted Image A
 | Page | Link | Who can use it |
 |---|---|---|
 | Survey | https://bastyfrayna19-droid.github.io/pilicheck-survey/ | Anyone with the link |
-| Results | https://bastyfrayna19-droid.github.io/pilicheck-survey/results.html | **Only basty15frayna@gmail.com** (Google sign-in) |
+| Results | https://bastyfrayna19-droid.github.io/pilicheck-survey/results.html | **basty15frayna@gmail.com** and any admins you add (Google sign-in) |
 
-Responses are stored in a private **Firebase Firestore** database. The rules in `firestore.rules` let anyone *submit* a response, but only the signed-in owner account can *read* or *delete* them. This is enforced by Google's servers, not by the page, so nobody else can see the data even if they find the results link.
+Responses are stored in a private **Firebase Firestore** database. The rules in `firestore.rules` let anyone *submit* a response, but only the owner and admins can *read* or *delete* them. This is enforced by Google's servers, not by the page, so nobody else can see the data even if they find the results link.
 
-When you're signed in as the owner, a black **Results** button also appears in the survey's top bar. Everyone else sees only a small "Researcher sign-in" link in the footer.
+When you're signed in as the owner or an admin, a black **Results** button also appears in the survey's top bar. Everyone else sees only a small "Researcher sign-in" link in the footer.
 
 ---
 
@@ -45,6 +45,7 @@ These config values are not secret. It's normal for them to be in public code, b
 - **Comments:** all UI and UX comments.
 - **Respondents:** each person's full answers, with search and delete (for removing test responses).
 - **Export CSV:** downloads every response for Excel or SPSS.
+- **Access:** add an admin by typing their email and clicking **Add**. They can sign in with Google on the results page right away. Admins can view and delete responses and add or remove other admins. The owner (basty15frayna@gmail.com) always has access and can't be removed. The email must be a Google account (Gmail, or a school or work account that uses Google).
 
 ## Files
 

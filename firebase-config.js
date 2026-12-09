@@ -12,6 +12,6 @@ export const firebaseConfig = {
   measurementId: "G-Q8ZM1KMESK",
 };
 
-// The only Google account that can open results.html and see responses.
-// If you change this, change it in firestore.rules too.
+// The owner: always has access to results.html and can add other admins there.
+// If you change this, change it in firestore.rules too (two places).
 export const OWNER_EMAIL = "basty15frayna@gmail.com";

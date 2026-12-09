@@ -573,8 +573,8 @@ show(0);
 <script type="module">
   import * as db from "./db.js";
   window.__piliDB(db);
-  // The "Results" button only appears for the signed-in owner account.
-  db.watchUser(u => { document.getElementById("resultsBtn").hidden = !db.isOwnerUser(u); });
+  // The "Results" button only appears for the owner and admins.
+  db.watchUser(async u => { document.getElementById("resultsBtn").hidden = !(await db.checkAccess(u)); });
 </script>
 </body>
 </html>

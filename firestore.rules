@@ -2,16 +2,26 @@ rules_version = '2';
 
 // PiliCheck survey security rules.
 // - Anyone can submit a response (create only, validated).
-// - Only the owner's Google account can read or delete responses.
+// - Only admins can read or delete responses. The owner (basty15frayna@gmail.com) is always an admin;
+//   admins can add or remove other admins by email on results.html.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then click Publish.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner() {
-      return request.auth != null
-        && request.auth.token.email == 'basty15frayna@gmail.com'
-        && request.auth.token.email_verified == true;
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // The owner, or anyone whose email is listed in /admins.
+    function isAdmin() {
+      return signedIn()
+        && (myEmail() == 'basty15frayna@gmail.com'
+            || exists(/databases/$(database)/documents/admins/$(myEmail())));
     }
 
     function isStr(d, k, maxLen) {
@@ -75,7 +85,22 @@ service cloud.firestore {
       allow create: if validResponse(request.resource.data, rid);
       // A retry of the exact same response is allowed (no change); editing an existing one is not.
       allow update: if request.resource.data == resource.data;
-      allow read, delete: if isOwner();
+      allow read, delete: if isAdmin();
+    }
+
+    // Admin list. Document id = the admin's email in lowercase.
+    match /admins/{email} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && email == email.lower()
+        && email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && email != 'basty15frayna@gmail.com'
+        && request.resource.data.keys().hasOnly(['email', 'addedBy', 'addedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.addedBy == myEmail()
+        && request.resource.data.addedAt is string;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Everything else is closed.

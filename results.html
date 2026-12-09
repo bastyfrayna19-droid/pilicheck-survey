@@ -312,6 +312,26 @@
   .prio li .muted{font-size:13px}
   @media (max-width:760px){ .qgrid{grid-template-columns:minmax(0,1fr)} }
 
+  /* access / admins */
+  .access{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:12px}
+  .acard{background:var(--card); border-radius:var(--radius); padding:22px}
+  .acard h3{margin:0 0 4px; font-size:19px}
+  .acard p{margin:0; color:var(--muted); font-size:14px}
+  .add-row{display:flex; gap:8px; margin-top:14px}
+  .add-row input{margin:0 !important; flex:1}
+  .add-msg{font-size:14px; margin-top:10px !important}
+  .add-msg.ok{color:var(--green) !important} .add-msg.bad{color:var(--red) !important}
+  .share{display:flex; gap:8px; align-items:center; margin-top:14px; background:var(--field); border-radius:12px; padding:10px 12px; font-size:13px}
+  .share code{flex:1; overflow-wrap:anywhere; font-family:inherit}
+  .arow{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line)}
+  .arow:first-of-type{border-top:0}
+  .arow .em{font-weight:500; overflow-wrap:anywhere}
+  .arow .meta{display:block; font-size:12px; color:var(--faint); margin-top:2px}
+  .arow .acts{display:flex; gap:8px; align-items:center; flex:none}
+  .badge-owner{font-size:11px; font-weight:700; padding:3px 9px; border-radius:980px; background:var(--text); color:var(--bg)}
+  .badge-you{font-size:11px; font-weight:600; padding:3px 9px; border-radius:980px; background:var(--field); color:var(--muted)}
+  @media (max-width:760px){ .access{grid-template-columns:minmax(0,1fr)} .add-row{flex-direction:column} }
+
   .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:980px; font-size:14px; z-index:20; opacity:0; transition:opacity .25s; pointer-events:none}
   .toast.show{opacity:1}
 
@@ -356,7 +376,7 @@
   <section id="vSignin" class="center-view" hidden>
     <div class="lock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
     <h1>Results.</h1>
-    <p>Private to the research team. Sign in with the authorized Google account to view survey responses.</p>
+    <p>Private to the research team. Sign in with your Google account to view survey responses.</p>
     <div class="actions center">
       <button class="btn lg" id="signInBtn">Sign in with Google</button>
       <p class="err" id="signInErr" hidden></p>
@@ -389,6 +409,7 @@
     </div>
 
     <div id="dashBody"></div>
+    <div id="adminBody"></div>
   </section>
 
 </main>
@@ -578,11 +599,95 @@ function render(){
       <p class="muted" id="noMatch" hidden>No respondents match your search.</p></div>`;
 }
 
+/* ---------- admins ---------- */
+let me = null, admins = [];
+const fmtDate = iso => { try { return new Date(iso).toLocaleDateString("en-PH", { month:"short", day:"numeric", year:"numeric" }); } catch { return ""; } };
+
+function renderAdmins(err){
+  const owner = db.normEmail(db.OWNER_EMAIL), mine = db.normEmail(me?.email);
+  const link = new URL("results.html", location.href).href;
+  const row = (email, meta, removable) => `<div class="arow" data-email="${esc(email)}">
+      <div><span class="em">${esc(email)}</span>${meta}</div>
+      <div class="acts">${email === mine ? '<span class="badge-you">You</span>' : ""}
+        ${email === owner ? '<span class="badge-owner">Owner</span>' : ""}
+        ${removable ? `<button class="link-btn rm-start" style="color:var(--red)">Remove</button>
+          <button class="btn sm light rm-cancel" hidden>Cancel</button><button class="btn sm danger rm-yes" hidden>Remove</button>` : ""}
+      </div></div>`;
+  $("adminBody").innerHTML = `<div class="sec"><div class="sec-head"><div><p class="eyebrow">Access</p><h2>Who can see results.</h2></div></div>
+    <div class="access">
+      <div class="acard">
+        <h3>Add an admin</h3>
+        <p>Enter their email. They can sign in right away with Google on the results page, with no password or invitation needed. Admins can view and delete responses and add or remove other admins.</p>
+        <form class="add-row" id="addForm" novalidate>
+          <input type="text" id="newAdmin" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" aria-label="Admin email">
+          <button class="btn" type="submit" id="addBtn">Add</button>
+        </form>
+        <p class="add-msg" id="addMsg" hidden></p>
+        <div class="share"><code>${esc(link)}</code><button class="btn sm light" type="button" id="copyLink">Copy link</button></div>
+        <p style="margin-top:10px;font-size:13px">Send them this link. The email must be a Google account (Gmail or a school/work Google account).</p>
+      </div>
+      <div class="acard">
+        <h3>Admins</h3>
+        <p>${admins.length + 1} ${admins.length ? "people have" : "person has"} access.</p>
+        <div style="margin-top:8px">
+          ${row(owner, '<span class="meta">Always has access</span>', false)}
+          ${admins.filter(a => a.email !== owner).map(a => row(a.email, `<span class="meta">Added by ${esc(a.addedBy)} · ${esc(fmtDate(a.addedAt))}</span>`, true)).join("")}
+        </div>
+        ${err ? `<p class="add-msg bad" style="margin-top:10px">${esc(err)}</p>` : ""}
+      </div>
+    </div></div>`;
+}
+
+async function loadAdmins(){
+  try { admins = await db.listAdmins(); renderAdmins(); }
+  catch(e){ admins = []; renderAdmins(e.code === "permission-denied"
+    ? "Couldn't load the admin list. Make sure the latest firestore.rules is published in Firebase."
+    : "Couldn't load the admin list: " + e.message); }
+}
+
+$("adminBody").addEventListener("submit", async e => {
+  if (e.target.id !== "addForm") return;
+  e.preventDefault();
+  const input = $("newAdmin"), msg = $("addMsg"), btn = $("addBtn");
+  const email = db.normEmail(input.value);
+  const say = (text, ok) => { msg.textContent = text; msg.className = "add-msg " + (ok ? "ok" : "bad"); msg.hidden = false; };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("Enter a valid email address.");
+  if (email === db.normEmail(db.OWNER_EMAIL) || admins.some(a => a.email === email)) return say(`${email} already has access.`);
+  btn.disabled = true;
+  try {
+    await db.addAdmin(email, me.email);
+    await loadAdmins();
+    $("addMsg").textContent = `${email} can now sign in and view the results.`; $("addMsg").className = "add-msg ok"; $("addMsg").hidden = false;
+    toast("Admin added.");
+  } catch(err){
+    say(err.code === "permission-denied" ? "The database refused this. Make sure the latest firestore.rules is published in Firebase." : "Couldn't add: " + err.message);
+  } finally { if ($("addBtn")) $("addBtn").disabled = false; }
+});
+
+$("adminBody").addEventListener("click", async e => {
+  if (e.target.id === "copyLink") return copyText(new URL("results.html", location.href).href, "Link copied.");
+  const r = e.target.closest(".arow"); if (!r) return;
+  const q = sel => r.querySelector(sel);
+  const ask = on => { q(".rm-yes").hidden = q(".rm-cancel").hidden = !on; q(".rm-start").hidden = on; };
+  if (e.target.closest(".rm-start")) ask(true);
+  if (e.target.closest(".rm-cancel")) ask(false);
+  if (e.target.closest(".rm-yes")){
+    const email = r.dataset.email; q(".rm-yes").disabled = true;
+    try {
+      await db.removeAdmin(email);
+      toast(`${email} removed.`);
+      if (email === db.normEmail(me.email)) { location.reload(); return; }
+      await loadAdmins();
+    } catch(err){ toast("Couldn't remove: " + err.message); q(".rm-yes").disabled = false; }
+  }
+});
+
 async function load(){
   $("refreshBtn").disabled = true;
   try{
     rows = await db.listResponses();
     render();
+    loadAdmins();
   }catch(e){
     console.error(e);
     if (e.code === "permission-denied"){
@@ -649,13 +754,15 @@ $("signOutBtn").addEventListener("click", () => db.signOut());
 
 /* ---------- auth gate ---------- */
 if (!db.configured) showView("vSetup");
-db.watchUser(u => {
+db.watchUser(async u => {
   if (!db.configured) return;
+  me = u;
   $("who").hidden = $("signOutBtn").hidden = !u;
   $("who").textContent = u ? u.email : "";
   if (!u) return showView("vSignin");
-  if (!db.isOwnerUser(u)){
-    $("deniedMsg").textContent = `You're signed in as ${u.email}. Only the research team's account can view the results.`;
+  showView("vLoading");
+  if (!(await db.checkAccess(u))){
+    $("deniedMsg").textContent = `You're signed in as ${u.email}. Only the research team's accounts can view the results. Ask the owner to add your email.`;
     return showView("vDenied");
   }
   showView("vDash");
