@@ -64,7 +64,9 @@ Tallying many emails by hand is slow. To get every response as a spreadsheet row
 
 ## 4. The research instrument (for your Chapter 3 / Appendix)
 
-**Respondents:** IT professionals with 4–5 years of professional experience who have used or tested PiliCheck. The survey only lets respondents continue if they answer **Yes** to having used PiliCheck and **4–5 years** for IT experience.
+**Respondents:** IT professionals with 4–5 years of professional experience who have used or tested PiliCheck.
+
+**Scope note:** PiliCheck's main function (pili leaf disease detection) is not yet functional. Respondents are told this on the first screen and at the start of Parts II and III, and evaluate only the app's user interface and user experience, not detection accuracy. The survey only lets respondents continue if they answer **Yes** to having used PiliCheck and **4–5 years** for IT experience.
 
 **Part I: Respondent Profile.** Used/tested PiliCheck (Yes/No), name (optional), sex, age, current role/specialization, years of professional IT experience, device used to evaluate the app.
 
@@ -77,26 +79,26 @@ Tallying many emails by hand is slow. To get every response as a spreadsheet row
 | UI1 | Visual Design & Aesthetics | The visual design (color scheme, icons, and imagery) is attractive and appropriate to the app's purpose. |
 | UI2 | Visual Design & Aesthetics | The interface follows a minimalist design, with no irrelevant or unnecessary elements. |
 | UI3 | Layout & Navigation | The screen layout is well organized, with a clear visual hierarchy. |
-| UI4 | Layout & Navigation | Navigation between screens (e.g., home, image capture or upload, results) is intuitive and predictable. |
+| UI4 | Layout & Navigation | Navigation between the app's screens and menus is intuitive and predictable. |
 | UI5 | Layout & Navigation | Interactive elements (buttons and controls) are appropriately sized and placed for touch input. |
 | UI6 | Consistency & Standards | Design elements (typography, colors, button styles, and icons) are consistent across all screens. |
 | UI7 | Consistency & Standards | The interface follows established mobile platform conventions (e.g., Android or iOS design guidelines). |
 | UI8 | Readability & Clarity | Text is legible, with adequate font size and color contrast. |
 | UI9 | Readability & Clarity | Labels, icons, and instructions are clear and unambiguous. |
-| UI10 | Feedback & System Status | The interface gives clear visual feedback on user actions and system status (e.g., processing indicators and result display). |
+| UI10 | Feedback & System Status | The interface gives clear visual feedback on user actions (e.g., button presses, screen transitions, and loading states). |
 
 **Part III: User Experience (UX)**
 
 | Code | Indicator | Statement |
 |---|---|---|
 | UX1 | Ease of Use & Learnability | The app is easy to use without prior training or instructions. |
-| UX2 | Ease of Use & Learnability | A new user can quickly learn the core workflow (capture or upload a leaf image, then view the result). |
-| UX3 | Efficiency & Performance | The main task can be completed in a minimal number of steps. |
-| UX4 | Efficiency & Performance | The app responds quickly and returns analysis results within an acceptable time. |
+| UX2 | Ease of Use & Learnability | A new user can quickly understand how to navigate the app and where to find its features. |
+| UX3 | Efficiency & Performance | Common tasks in the app can be completed in a minimal number of steps. |
+| UX4 | Efficiency & Performance | Screens load and respond quickly to user input. |
 | UX5 | Reliability & Error Handling | The app runs stably, without crashes, freezes, or unexpected behavior. |
-| UX6 | Reliability & Error Handling | The app prevents errors and gives helpful messages when problems occur (e.g., an invalid or blurry image). |
-| UX7 | Usefulness | The analysis results are presented in a way that is easy to understand and act on. |
-| UX8 | Usefulness | The app's features effectively support its purpose of identifying pili leaf diseases. |
+| UX6 | Reliability & Error Handling | The app helps prevent user mistakes and shows clear prompts or messages when needed. |
+| UX7 | Clarity of Purpose | The app's purpose and features are easy to understand from its interface. |
+| UX8 | Clarity of Purpose | The overall design and flow of the app suit its intended purpose and users. |
 | UX9 | Overall Satisfaction | Overall, PiliCheck provides a positive and satisfying user experience. |
 | UX10 | Overall Satisfaction | Overall, PiliCheck meets the standards of a well-designed mobile application. |
 

@@ -52,6 +52,13 @@
   .hero-cta .btn{text-decoration:none}
   .hint{margin:0; font-size:14px; color:var(--muted)}
   .step-error a{color:var(--blue); font-weight:500}
+  .notice{display:flex; gap:14px; align-items:flex-start; background:rgba(255,159,10,.12); border:1px solid rgba(255,159,10,.45);
+    border-radius:var(--radius); padding:18px 20px; margin-bottom:12px; font-size:16px; line-height:1.45}
+  .notice b{font-weight:600}
+  .notice-icon{flex:none; width:24px; height:24px; border-radius:50%; background:#ff9f0a; color:#fff; display:grid; place-items:center;
+    font-weight:700; font-size:14px; font-family:Georgia,serif; font-style:italic; margin-top:1px}
+  .notice.compact{margin:18px 0 0; padding:12px 16px; font-size:14px; border-radius:14px; color:var(--text)}
+  .notice.compact .notice-icon{width:20px; height:20px; font-size:12px}
   @media (max-width:420px){.nav-step{display:none}}
   .progress{height:2px; background:transparent}
   .progress > div{height:100%; width:0; background:var(--blue); transition:width .5s cubic-bezier(.28,.11,.32,1)}
@@ -198,7 +205,7 @@
       <p class="eyebrow">IT Professional Evaluation · Statement of the Problem 1</p>
       <h1>PiliCheck.</h1>
       <p class="lead">How does it look. How does it work.</p>
-      <p class="sub">As an IT professional, please evaluate the <b>User Interface (UI)</b> and <b>User Experience (UX)</b> of PiliCheck, an AI-assisted mobile app that analyzes images of pili leaves to detect diseases.</p>
+      <p class="sub">As an IT professional, please evaluate the <b>User Interface (UI)</b> and <b>User Experience (UX)</b> of PiliCheck, an AI-assisted mobile app being developed to detect pili leaf diseases from leaf images.</p>
       <div class="meta">
         <span class="pill">About 5 minutes</span>
         <span class="pill">20 rated items</span>
@@ -210,11 +217,18 @@
       </div>
     </div>
 
+    <div class="notice" role="note">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <div><b>Please note: the main function is not working yet.</b>
+        PiliCheck's core feature, detecting pili leaf diseases, is still under development and will not give real results.
+        Do not rate whether disease detection works. Evaluate only the <b>user interface</b> and <b>user experience</b> of the app itself: its design, layout, navigation, and how it feels to use.</div>
+    </div>
     <div class="card">
       <h3>Before you begin</h3>
       <p>This survey is part of the study <i>AI-Assisted Image Analysis for Pili Leaf (Canarium ovatum) Diseases</i>, conducted by STEM students of Mary's Child Science Oriented School, Daraga, Albay. It answers Statement of the Problem 1: how PiliCheck operates in terms of its user interface and user experience.</p>
       <ul>
         <li>Respondents are IT professionals with 4–5 years of experience who have tried PiliCheck.</li>
+        <li>The disease-detection feature is not yet functional. This evaluation covers the app's UI and UX only.</li>
         <li>Participation is voluntary. You may stop at any time.</li>
         <li>Your answers are kept confidential and used only for this research, in line with the Data Privacy Act of 2012 (RA 10173).</li>
       </ul>
@@ -248,6 +262,7 @@
       <p class="eyebrow">Part II · User Interface</p>
       <h2>How it looks.</h2>
       <p>Evaluate the visual and interactive elements of PiliCheck: its screens, layout, navigation, typography, icons, and feedback.</p>
+      <div class="notice compact" role="note"><span class="notice-icon" aria-hidden="true">i</span><div>Disease detection is not working yet. Rate only the app's design and ease of use, not detection results.</div></div>
       <div class="scale-key"><span><b>1</b> Strongly Disagree</span><span><b>2</b> Disagree</span><span><b>3</b> Neutral</span><span><b>4</b> Agree</span><span><b>5</b> Strongly Agree</span></div>
     </div>
     <div id="uiItems"></div>
@@ -260,7 +275,8 @@
     <div class="part-head">
       <p class="eyebrow">Part III · User Experience</p>
       <h2>How it works.</h2>
-      <p>Evaluate the overall experience of using PiliCheck: ease of use, efficiency, reliability, usefulness, and satisfaction.</p>
+      <p>Evaluate the overall experience of using PiliCheck: ease of use, efficiency, reliability, clarity, and satisfaction.</p>
+      <div class="notice compact" role="note"><span class="notice-icon" aria-hidden="true">i</span><div>Disease detection is not working yet. Rate only the app's design and ease of use, not detection results.</div></div>
       <div class="scale-key"><span><b>1</b> Strongly Disagree</span><span><b>2</b> Disagree</span><span><b>3</b> Neutral</span><span><b>4</b> Agree</span><span><b>5</b> Strongly Agree</span></div>
     </div>
     <div id="uxItems"></div>
@@ -344,7 +360,7 @@ const UI_GROUPS = [
   ]},
   { title:"Layout & Navigation", items:[
     ["UI3","The screen layout is well organized, with a clear visual hierarchy."],
-    ["UI4","Navigation between screens (e.g., home, image capture or upload, results) is intuitive and predictable."],
+    ["UI4","Navigation between the app's screens and menus is intuitive and predictable."],
     ["UI5","Interactive elements (buttons and controls) are appropriately sized and placed for touch input."],
   ]},
   { title:"Consistency & Standards", items:[
@@ -356,26 +372,26 @@ const UI_GROUPS = [
     ["UI9","Labels, icons, and instructions are clear and unambiguous."],
   ]},
   { title:"Feedback & System Status", items:[
-    ["UI10","The interface gives clear visual feedback on user actions and system status (e.g., processing indicators and result display)."],
+    ["UI10","The interface gives clear visual feedback on user actions (e.g., button presses, screen transitions, and loading states)."],
   ]},
 ];
 
 const UX_GROUPS = [
   { title:"Ease of Use & Learnability", items:[
     ["UX1","The app is easy to use without prior training or instructions."],
-    ["UX2","A new user can quickly learn the core workflow (capture or upload a leaf image, then view the result)."],
+    ["UX2","A new user can quickly understand how to navigate the app and where to find its features."],
   ]},
   { title:"Efficiency & Performance", items:[
-    ["UX3","The main task can be completed in a minimal number of steps."],
-    ["UX4","The app responds quickly and returns analysis results within an acceptable time."],
+    ["UX3","Common tasks in the app can be completed in a minimal number of steps."],
+    ["UX4","Screens load and respond quickly to user input."],
   ]},
   { title:"Reliability & Error Handling", items:[
     ["UX5","The app runs stably, without crashes, freezes, or unexpected behavior."],
-    ["UX6","The app prevents errors and gives helpful messages when problems occur (e.g., an invalid or blurry image)."],
+    ["UX6","The app helps prevent user mistakes and shows clear prompts or messages when needed."],
   ]},
-  { title:"Usefulness", items:[
-    ["UX7","The analysis results are presented in a way that is easy to understand and act on."],
-    ["UX8","The app's features effectively support its purpose of identifying pili leaf diseases."],
+  { title:"Clarity of Purpose", items:[
+    ["UX7","The app's purpose and features are easy to understand from its interface."],
+    ["UX8","The overall design and flow of the app suit its intended purpose and users."],
   ]},
   { title:"Overall Satisfaction", items:[
     ["UX9","Overall, PiliCheck provides a positive and satisfying user experience."],
