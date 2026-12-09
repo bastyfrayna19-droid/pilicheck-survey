@@ -3,12 +3,13 @@
 // These values are NOT secret. Your data is protected by firestore.rules, which only lets OWNER_EMAIL read responses.
 
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyCnh3LhSpnZIGyH_1bGH0Ls5IBfBVoGBVQ",
+  authDomain: "pilicheck.firebaseapp.com",
+  projectId: "pilicheck",
+  storageBucket: "pilicheck.firebasestorage.app",
+  messagingSenderId: "529499383136",
+  appId: "1:529499383136:web:8332360175cbfd3494aa05",
+  measurementId: "G-Q8ZM1KMESK",
 };
 
 // The only Google account that can open results.html and see responses.
