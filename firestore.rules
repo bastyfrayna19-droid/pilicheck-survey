@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// PiliCheck survey security rules.
+// - Anyone can submit a response (create only, validated).
+// - Only the owner's Google account can read or delete responses.
+// Paste this whole file into Firebase console → Firestore Database → Rules, then click Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'basty15frayna@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isStr(d, k, maxLen) {
+      return d[k] is string && d[k].size() <= maxLen;
+    }
+
+    function isRating(d, k) {
+      return d[k] is int && d[k] >= 1 && d[k] <= 5;
+    }
+
+    function isMean(d, k) {
+      return d[k] is number && d[k] >= 1 && d[k] <= 5;
+    }
+
+    function validResponse(d, rid) {
+      return d.keys().hasOnly(['id', 'submittedAt', 'submittedLocal', 'consent', 'tried', 'respondent_name', 'sex', 'age', 'role', 'it_experience', 'device', 'ui_comments', 'ux_comments', 'UI1', 'UI2', 'UI3', 'UI4', 'UI5', 'UI6', 'UI7', 'UI8', 'UI9', 'UI10', 'UI11', 'UX1', 'UX2', 'UX3', 'UX4', 'UX5', 'UX6', 'UX7', 'UX8', 'UX9', 'UX10', 'UX11', 'ui_mean', 'ux_mean'])
+        && d.keys().hasAll(['id', 'submittedAt', 'submittedLocal', 'consent', 'tried', 'respondent_name', 'sex', 'age', 'role', 'it_experience', 'device', 'ui_comments', 'ux_comments', 'UI1', 'UI2', 'UI3', 'UI4', 'UI5', 'UI6', 'UI7', 'UI8', 'UI9', 'UI10', 'UI11', 'UX1', 'UX2', 'UX3', 'UX4', 'UX5', 'UX6', 'UX7', 'UX8', 'UX9', 'UX10', 'UX11', 'ui_mean', 'ux_mean'])
+        && d.id == rid
+        && d.consent == 'Agreed'
+        && d.tried == 'Yes'
+        && isStr(d, 'id', 40)
+        && isStr(d, 'submittedAt', 40)
+        && isStr(d, 'submittedLocal', 60)
+        && isStr(d, 'consent', 20)
+        && isStr(d, 'tried', 10)
+        && isStr(d, 'respondent_name', 120)
+        && isStr(d, 'sex', 40)
+        && isStr(d, 'age', 40)
+        && isStr(d, 'role', 80)
+        && isStr(d, 'it_experience', 40)
+        && isStr(d, 'device', 80)
+        && isStr(d, 'ui_comments', 3000)
+        && isStr(d, 'ux_comments', 3000)
+        && isRating(d, 'UI1')
+        && isRating(d, 'UI2')
+        && isRating(d, 'UI3')
+        && isRating(d, 'UI4')
+        && isRating(d, 'UI5')
+        && isRating(d, 'UI6')
+        && isRating(d, 'UI7')
+        && isRating(d, 'UI8')
+        && isRating(d, 'UI9')
+        && isRating(d, 'UI10')
+        && isRating(d, 'UI11')
+        && isRating(d, 'UX1')
+        && isRating(d, 'UX2')
+        && isRating(d, 'UX3')
+        && isRating(d, 'UX4')
+        && isRating(d, 'UX5')
+        && isRating(d, 'UX6')
+        && isRating(d, 'UX7')
+        && isRating(d, 'UX8')
+        && isRating(d, 'UX9')
+        && isRating(d, 'UX10')
+        && isRating(d, 'UX11')
+        && isMean(d, 'ui_mean')
+        && isMean(d, 'ux_mean');
+    }
+
+    match /responses/{rid} {
+      allow create: if validResponse(request.resource.data, rid);
+      // A retry of the exact same response is allowed (no change); editing an existing one is not.
+      allow update: if request.resource.data == resource.data;
+      allow read, delete: if isOwner();
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

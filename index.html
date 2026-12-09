@@ -48,6 +48,10 @@
   .nav-right{display:flex; align-items:center; gap:14px}
   .nav-app{font-size:13px; color:#fff; background:var(--blue); text-decoration:none; padding:5px 12px; border-radius:980px; font-weight:500; white-space:nowrap}
   .nav-app:hover{background:var(--blue-hover)}
+  .nav-results{background:var(--text); color:var(--bg)}
+  .nav-results:hover{background:var(--muted)}
+  .researcher{color:var(--faint); text-decoration:none; border-bottom:1px solid var(--line)}
+  .researcher:hover{color:var(--blue)}
   .hero-cta{margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:10px}
   .hero-cta .btn{text-decoration:none}
   .hint{margin:0; font-size:14px; color:var(--muted)}
@@ -191,7 +195,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-8.5 5.5-14.5 15-16-1 10-7 16-15 16Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       PiliCheck
     </span>
-    <span class="nav-right"><span class="nav-step" id="navStep">Survey</span><a class="nav-app app-link" href="https://pilicheck.vercel.app" target="_blank" rel="noopener">Open app ↗</a></span>
+    <span class="nav-right"><span class="nav-step" id="navStep">Survey</span><a class="nav-app nav-results" id="resultsBtn" href="results.html" hidden>Results</a><a class="nav-app app-link" href="https://pilicheck.vercel.app" target="_blank" rel="noopener">Open app ↗</a></span>
   </div>
   <div class="progress"><div id="bar"></div></div>
 </header>
@@ -205,10 +209,10 @@
       <p class="eyebrow">IT Professional Evaluation</p>
       <h1>PiliCheck.</h1>
       <p class="lead">How does it look. How does it work.</p>
-      <p class="sub">As an IT professional, please evaluate the <b>User Interface (UI)</b> and <b>User Experience (UX)</b> of PiliCheck, an AI-assisted mobile app being developed to detect pili leaf diseases from leaf images.</p>
+      <p class="sub">As an IT professional, please evaluate the <b>User Interface (UI)</b> and <b>User Experience (UX)</b> of PiliCheck, an AI-assisted progressive web app (PWA) being developed to detect pili leaf diseases from leaf images.</p>
       <div class="meta">
         <span class="pill">About 5 minutes</span>
-        <span class="pill">20 rated items</span>
+        <span class="pill">22 rated items</span>
         <span class="pill">For IT professionals · 4–5 years experience</span>
       </div>
       <div class="hero-cta">
@@ -309,26 +313,23 @@
 
 <footer>
   <div id="credits"></div>
+  <div style="margin-top:6px"><a class="researcher" href="results.html">Researcher sign-in</a></div>
   <div id="pendingNote" class="pending" hidden></div>
 </footer>
 
+<script src="questions.js"></script>
 <script>
 /* ============================================================
    SETTINGS: edit these values
    ============================================================ */
 const CONFIG = {
-  // Responses are emailed here through FormSubmit.co.
-  // After you activate it, you can swap this for the random alias FormSubmit gives you (see README).
-  email: "basty15frayna@gmail.com",
-
-  // Optional: Google Apps Script Web App URL to also log every response in Google Sheets.
-  // Leave "" to use email only. See README → "Optional: Google Sheets".
-  sheetsWebAppUrl: "",
+  // Responses are saved to your Firebase database (set up in firebase-config.js).
+  // Only the owner account in firebase-config.js can view them, on results.html.
 
   // The PiliCheck app. Every "Open PiliCheck" button links here.
   appUrl: "https://pilicheck.vercel.app",
 
-  // Seconds to wait for the email service before saving the response for a later retry.
+  // Seconds to wait for the database before keeping the response for a later retry.
   sendTimeoutSeconds: 25,
 
   // Only respondents who choose one of these experience options can continue.
@@ -337,67 +338,6 @@ const CONFIG = {
   researchers: "Frayna, Mendoza, Morada & Reolo",
   school: "STEM 4 · Mary's Child Science Oriented School · Daraga, Albay",
 };
-
-/* ============================================================
-   QUESTIONNAIRE CONTENT
-   ============================================================ */
-const SCALE = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"];
-
-const PROFILE = [
-  { name:"tried", label:"Have you used or tested PiliCheck before answering this survey?", type:"chips", options:["Yes","No"] },
-  { name:"respondent_name", label:"Name", type:"text", optional:true, placeholder:"You may leave this blank" },
-  { name:"sex", label:"Sex", type:"chips", options:["Male","Female","Prefer not to say"] },
-  { name:"age", label:"Age", type:"chips", options:["21–25","26–30","31–35","36–40","41 and above"] },
-  { name:"role", label:"Current role / specialization", type:"chips", options:["Software Developer / Engineer","Mobile App Developer","Web Developer","UI/UX Designer","QA / Software Tester","Systems Analyst","IT Instructor / Faculty","Other IT role"] },
-  { name:"it_experience", label:"Years of professional experience in IT", type:"chips", options:["Less than 4 years","4–5 years","More than 5 years"] },
-  { name:"device", label:"Device used to evaluate PiliCheck", type:"chips", options:["Android phone","iPhone","Tablet","Emulator / computer"] },
-];
-
-const UI_GROUPS = [
-  { title:"Visual Design & Aesthetics", items:[
-    ["UI1","The visual design (color scheme, icons, and imagery) is attractive and appropriate to the app's purpose."],
-    ["UI2","The interface follows a minimalist design, with no irrelevant or unnecessary elements."],
-  ]},
-  { title:"Layout & Navigation", items:[
-    ["UI3","The screen layout is well organized, with a clear visual hierarchy."],
-    ["UI4","Navigation between the app's screens and menus is intuitive and predictable."],
-    ["UI5","Interactive elements (buttons and controls) are appropriately sized and placed for touch input."],
-  ]},
-  { title:"Consistency & Standards", items:[
-    ["UI6","Design elements (typography, colors, button styles, and icons) are consistent across all screens."],
-    ["UI7","The interface follows established mobile platform conventions (e.g., Android or iOS design guidelines)."],
-  ]},
-  { title:"Readability & Clarity", items:[
-    ["UI8","Text is legible, with adequate font size and color contrast."],
-    ["UI9","Labels, icons, and instructions are clear and unambiguous."],
-  ]},
-  { title:"Feedback & System Status", items:[
-    ["UI10","The interface gives clear visual feedback on user actions (e.g., button presses, screen transitions, and loading states)."],
-  ]},
-];
-
-const UX_GROUPS = [
-  { title:"Ease of Use & Learnability", items:[
-    ["UX1","The app is easy to use without prior training or instructions."],
-    ["UX2","A new user can quickly understand how to navigate the app and where to find its features."],
-  ]},
-  { title:"Efficiency & Performance", items:[
-    ["UX3","Common tasks in the app can be completed in a minimal number of steps."],
-    ["UX4","Screens load and respond quickly to user input."],
-  ]},
-  { title:"Reliability & Error Handling", items:[
-    ["UX5","The app runs stably, without crashes, freezes, or unexpected behavior."],
-    ["UX6","The app helps prevent user mistakes and shows clear prompts or messages when needed."],
-  ]},
-  { title:"Clarity of Purpose", items:[
-    ["UX7","The app's purpose and features are easy to understand from its interface."],
-    ["UX8","The overall design and flow of the app suit its intended purpose and users."],
-  ]},
-  { title:"Overall Satisfaction", items:[
-    ["UX9","Overall, PiliCheck provides a positive and satisfying user experience."],
-    ["UX10","Overall, PiliCheck meets the standards of a well-designed mobile application."],
-  ]},
-];
 
 /* ============================================================
    RENDERING
@@ -506,14 +446,16 @@ form.querySelectorAll("[data-next]").forEach(b=> b.addEventListener("click", ()=
 form.querySelectorAll("[data-back]").forEach(b=> b.addEventListener("click", ()=> show(current - 1)));
 
 /* ============================================================
-   SUBMISSION (FormSubmit → email, optional Google Sheets)
+   SUBMISSION (saved to your private Firebase database)
    ============================================================ */
-const ALL_ITEMS = [...UI_GROUPS, ...UX_GROUPS].flatMap(g => g.items);
-const QKEY = "pilicheck_it_survey_queue_v1";
+const QKEY = "pilicheck_survey_queue_v2";
+
+// db.js loads as a module at the bottom of the page and resolves this.
+const dbReady = new Promise(r => { window.__piliDB = r; });
 
 function mean(codes, fd){
   const v = codes.map(c => Number(fd.get(c))).filter(Boolean);
-  return v.length ? (v.reduce((a,b)=>a+b,0) / v.length).toFixed(2) : "";
+  return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length * 100) / 100 : 0;
 }
 
 function buildEntry(){
@@ -521,60 +463,37 @@ function buildEntry(){
   const now = new Date();
   const pad = n => String(n).padStart(2,"0");
   const id = `PC-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}-${Math.random().toString(36).slice(2,5).toUpperCase()}`;
-  const stamp = now.toLocaleString("en-PH", { timeZone:"Asia/Manila", dateStyle:"medium", timeStyle:"short" });
-  const uiCodes = UI_GROUPS.flatMap(g=>g.items.map(i=>i[0]));
-  const uxCodes = UX_GROUPS.flatMap(g=>g.items.map(i=>i[0]));
-  const uiMean = mean(uiCodes, fd), uxMean = mean(uxCodes, fd);
   const val = k => (fd.get(k) || "").toString().trim();
-
-  // Readable email (FormSubmit table template)
-  const email = {
-    _subject: `PiliCheck Survey Response · ${id}`,
-    _template: "table",
-    _captcha: "false",
-    _honey: val("_honey"),
-    "Response ID": id,
-    "Submitted (PH time)": stamp,
-    "Consent": val("consent"),
+  const row = {
+    id,
+    submittedAt: now.toISOString(),
+    submittedLocal: now.toLocaleString("en-PH", { timeZone:"Asia/Manila", dateStyle:"medium", timeStyle:"short" }),
+    consent: val("consent"),
   };
-  PROFILE.forEach(f => email[f.label] = val(f.name) || "—");
-  ALL_ITEMS.forEach(([code,en]) => { const v = val(code); email[`${code}: ${en}`] = v ? `${v} (${SCALE[v-1]})` : "—"; });
-  email["UI mean (Part II)"] = uiMean;
-  email["UX mean (Part III)"] = uxMean;
-  email["UI comments"] = val("ui_comments") || "—";
-  email["UX comments"] = val("ux_comments") || "—";
-
-  // Flat row for Google Sheets (numbers kept as numbers)
-  const sheet = { id, submitted: stamp, consent: val("consent") };
-  PROFILE.forEach(f => sheet[f.name] = val(f.name));
-  ALL_ITEMS.forEach(([code]) => sheet[code] = Number(val(code)) || "");
-  Object.assign(sheet, { ui_mean: Number(uiMean), ux_mean: Number(uxMean), ui_comments: val("ui_comments"), ux_comments: val("ux_comments") });
-
-  return { id, email, sheet };
+  PROFILE.forEach(f => row[f.name] = val(f.name).slice(0, 120));
+  ALL_ITEMS.forEach(([code]) => row[code] = Number(val(code)));
+  row.ui_mean = mean(UI_GROUPS.flatMap(g=>g.items.map(i=>i[0])), fd);
+  row.ux_mean = mean(UX_GROUPS.flatMap(g=>g.items.map(i=>i[0])), fd);
+  row.ui_comments = val("ui_comments").slice(0, 3000);
+  row.ux_comments = val("ux_comments").slice(0, 3000);
+  return { id, row, bot: !!val("_honey") };
 }
 
-async function postJSON(url, body, opts={}){
-  const ctrl = new AbortController();
-  const timer = setTimeout(()=> ctrl.abort(), CONFIG.sendTimeoutSeconds * 1000);
-  try{ return await fetch(url, { method:"POST", body, signal:ctrl.signal, ...opts }); }
-  finally{ clearTimeout(timer); }
+function withTimeout(promise){
+  let t;
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => { t = setTimeout(() => rej(new Error("timeout")), CONFIG.sendTimeoutSeconds * 1000); }),
+  ]).finally(() => clearTimeout(t));
 }
 
 async function send(entry){
-  if (CONFIG.sheetsWebAppUrl && !entry.sheetSent){
-    try{
-      await postJSON(CONFIG.sheetsWebAppUrl, JSON.stringify(entry.sheet), { mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" } });
-      entry.sheetSent = true;
-      updateQueued(entry);
-    }catch(e){ /* retried with the queue */ }
-  }
-  const res = await postJSON(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.email)}`, JSON.stringify(entry.email),
-    { headers:{ "Content-Type":"application/json", "Accept":"application/json" } });
-  const data = await res.json().catch(()=> ({}));
-  if (!res.ok || String(data.success) !== "true") throw new Error(data.message || `HTTP ${res.status}`);
+  if (entry.bot) return;                      // spam bot filled the hidden field: drop silently
+  const db = await withTimeout(dbReady);
+  await withTimeout(db.saveResponse(entry.row));
 }
 
-/* Every response is saved in this browser first, then removed once the email service confirms it.
+/* Every response is saved in this browser first, then removed once the database confirms it.
    Nothing is lost if the connection drops or the page is closed mid-send. */
 const loadQ = () => { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch { return []; } };
 const saveQ = q => { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch {} };
@@ -650,6 +569,12 @@ window.addEventListener("online", flushQ);
 updatePending();
 flushQ();
 show(0);
+</script>
+<script type="module">
+  import * as db from "./db.js";
+  window.__piliDB(db);
+  // The "Results" button only appears for the signed-in owner account.
+  db.watchUser(u => { document.getElementById("resultsBtn").hidden = !db.isOwnerUser(u); });
 </script>
 </body>
 </html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PiliCheck · Survey Results</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --text:#1d1d1f; --muted:#6e6e73; --faint:#86868b;
+    --line:rgba(0,0,0,.10); --field:#f5f5f7;
+    --blue:#0071e3; --blue-hover:#0077ed; --red:#ff3b30; --green:#1f9d55;
+    --nav:rgba(245,245,247,.72); --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --muted:#a1a1a6; --faint:#8e8e93;
+      --line:rgba(255,255,255,.14); --field:#2c2c2e;
+      --blue:#2997ff; --blue-hover:#4aa8ff; --nav:rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.47; letter-spacing:-.022em;
+    -webkit-font-smoothing:antialiased;
+  }
+  [hidden]{display:none !important}
+
+  /* Nav */
+  .nav{position:sticky; top:0; z-index:10; background:var(--nav);
+    backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:760px; margin:0 auto; height:52px; padding:0 22px;
+    display:flex; align-items:center; justify-content:space-between}
+  .brand{display:flex; align-items:center; gap:8px; font-weight:600; font-size:17px}
+  .brand svg{color:var(--green)}
+  .nav-step{font-size:13px; color:var(--muted)}
+  .nav-right{display:flex; align-items:center; gap:14px}
+  .nav-app{font-size:13px; color:#fff; background:var(--blue); text-decoration:none; padding:5px 12px; border-radius:980px; font-weight:500; white-space:nowrap}
+  .nav-app:hover{background:var(--blue-hover)}
+  .nav-results{background:var(--text); color:var(--bg)}
+  .nav-results:hover{background:var(--muted)}
+  .researcher{color:var(--faint); text-decoration:none; border-bottom:1px solid var(--line)}
+  .researcher:hover{color:var(--blue)}
+  .hero-cta{margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:10px}
+  .hero-cta .btn{text-decoration:none}
+  .hint{margin:0; font-size:14px; color:var(--muted)}
+  .step-error a{color:var(--blue); font-weight:500}
+  .notice{display:flex; gap:14px; align-items:flex-start; background:rgba(255,159,10,.12); border:1px solid rgba(255,159,10,.45);
+    border-radius:var(--radius); padding:18px 20px; margin-bottom:12px; font-size:16px; line-height:1.45}
+  .notice b{font-weight:600}
+  .notice-icon{flex:none; width:24px; height:24px; border-radius:50%; background:#ff9f0a; color:#fff; display:grid; place-items:center;
+    font-weight:700; font-size:14px; font-family:Georgia,serif; font-style:italic; margin-top:1px}
+  .notice.compact{margin:18px 0 0; padding:12px 16px; font-size:14px; border-radius:14px; color:var(--text)}
+  .notice.compact .notice-icon{width:20px; height:20px; font-size:12px}
+  @media (max-width:420px){.nav-step{display:none}}
+  .progress{height:2px; background:transparent}
+  .progress > div{height:100%; width:0; background:var(--blue); transition:width .5s cubic-bezier(.28,.11,.32,1)}
+
+  main{max-width:760px; margin:0 auto; padding:0 22px}
+  .step{animation:fade .5s cubic-bezier(.28,.11,.32,1)}
+  @keyframes fade{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+
+  /* Hero */
+  .hero{text-align:center; padding:72px 0 40px}
+  .eyebrow{font-size:14px; font-weight:600; color:var(--muted); letter-spacing:-.01em; margin:0 0 10px}
+  .hero h1{font-size:clamp(56px,12vw,104px); line-height:1.02; font-weight:700; letter-spacing:-.04em; margin:0;
+    background:linear-gradient(100deg,#1f9d55 0%,#7bbf3a 45%,#b8860b 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .hero .lead{font-size:clamp(21px,3.4vw,28px); line-height:1.2; font-weight:600; letter-spacing:-.02em; margin:18px auto 0; max-width:600px}
+  .hero .sub{color:var(--muted); font-size:17px; margin:14px auto 0; max-width:560px}
+  .meta{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:26px}
+  .pill{font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--line); padding:6px 12px; border-radius:980px}
+
+  /* Section heads */
+  .part-head{padding:56px 0 24px}
+  .part-head h2{font-size:clamp(34px,6vw,48px); line-height:1.08; font-weight:700; letter-spacing:-.03em; margin:0}
+  .part-head p{color:var(--muted); margin:12px 0 0; font-size:19px; line-height:1.4}
+  .part-head .fil{font-size:15px; margin-top:6px}
+  .scale-key{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:18px; font-size:13px; color:var(--muted)}
+  .scale-key b{color:var(--text); font-weight:600}
+
+  .group{margin:34px 0 12px}
+  .group .eyebrow{margin:0 0 2px; color:var(--faint); font-size:12px; text-transform:uppercase; letter-spacing:.06em}
+  .group h3{margin:0; font-size:24px; font-weight:600; letter-spacing:-.02em}
+
+  /* Cards */
+  .card,.q{background:var(--card); border-radius:var(--radius); padding:24px; margin-bottom:12px;
+    border:1px solid transparent; transition:box-shadow .25s, border-color .25s}
+  .q.missing{border-color:var(--red); box-shadow:0 0 0 3px rgba(255,59,48,.15)}
+  .q-code{font-size:12px; font-weight:600; color:var(--faint); letter-spacing:.04em}
+  .stmt{margin:4px 0 0; font-size:19px; line-height:1.36; font-weight:500; letter-spacing:-.02em}
+  .fil{margin:4px 0 0; color:var(--muted); font-size:15px; line-height:1.4}
+  .label{display:block; font-size:17px; font-weight:600}
+  .req{color:var(--red); font-weight:500}
+  .opt-tag{color:var(--faint); font-weight:400; font-size:14px}
+
+  /* Likert */
+  .likert{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:18px}
+  .opt{position:relative; display:block}
+  .opt input{position:absolute; opacity:0; inset:0; margin:0; pointer-events:none}
+  .box{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    min-height:76px; padding:10px 4px; border-radius:14px; border:1px solid var(--line);
+    background:var(--field); cursor:pointer; user-select:none;
+    transition:background .2s, border-color .2s, transform .12s, color .2s}
+  .box:hover{border-color:var(--blue)}
+  .box:active{transform:scale(.97)}
+  .box .n{font-size:21px; font-weight:600; letter-spacing:-.01em}
+  .box .t{font-size:11.5px; line-height:1.2; color:var(--muted); text-align:center; letter-spacing:-.005em}
+  .opt input:checked + .box{background:var(--blue); border-color:var(--blue); color:#fff}
+  .opt input:checked + .box .t{color:rgba(255,255,255,.88)}
+  .opt input:focus-visible + .box{outline:3px solid rgba(0,113,227,.45); outline-offset:2px}
+  .ends{display:none; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted)}
+
+  /* Chips */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .chip{position:relative}
+  .chip input{position:absolute; opacity:0; inset:0; margin:0; pointer-events:none}
+  .chip span{display:inline-block; padding:10px 18px; border-radius:980px; border:1px solid var(--line);
+    background:var(--field); font-size:15px; cursor:pointer; user-select:none; transition:background .2s,border-color .2s,color .2s}
+  .chip span:hover{border-color:var(--blue)}
+  .chip input:checked + span{background:var(--blue); border-color:var(--blue); color:#fff}
+  .chip input:focus-visible + span{outline:3px solid rgba(0,113,227,.45); outline-offset:2px}
+
+  /* Inputs */
+  input[type=text], textarea{width:100%; margin-top:12px; font:inherit; font-size:17px; color:var(--text);
+    background:var(--field); border:1px solid var(--line); border-radius:12px; padding:14px 16px; outline:none;
+    transition:border-color .2s, box-shadow .2s; -webkit-appearance:none}
+  textarea{min-height:110px; resize:vertical; line-height:1.4}
+  input[type=text]:focus, textarea:focus{border-color:var(--blue); box-shadow:0 0 0 4px rgba(0,113,227,.18)}
+  ::placeholder{color:var(--faint)}
+
+  /* Consent */
+  .card h3{margin:0 0 8px; font-size:21px; letter-spacing:-.02em}
+  .card p{margin:0 0 12px; color:var(--muted); font-size:16px}
+  .card ul{margin:0 0 4px; padding-left:20px; color:var(--muted); font-size:16px}
+  .card li{margin:4px 0}
+  .check{display:flex; gap:12px; align-items:flex-start; cursor:pointer}
+  .check input{width:22px; height:22px; margin:2px 0 0; accent-color:var(--blue); flex:none}
+
+  /* Buttons */
+  .actions{display:flex; justify-content:space-between; align-items:center; gap:12px; margin:32px 0 24px}
+  .actions.center{justify-content:center}
+  .btn{font:inherit; font-size:17px; font-weight:500; border:0; border-radius:980px; padding:12px 26px;
+    background:var(--blue); color:#fff; cursor:pointer; transition:background .2s, transform .12s, opacity .2s;
+    display:inline-flex; align-items:center; gap:6px; letter-spacing:-.01em}
+  .btn:hover{background:var(--blue-hover)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.5; cursor:default}
+  .btn.ghost{background:transparent; color:var(--blue); padding-left:6px; padding-right:6px}
+  .btn.ghost:hover{text-decoration:underline}
+  .btn.lg{font-size:19px; padding:15px 32px}
+  .step-error{color:var(--red); font-size:15px; text-align:center; margin:0 0 -8px}
+
+  /* Done */
+  .done{text-align:center; padding:96px 0 40px}
+  .done .badge{width:84px; height:84px; border-radius:50%; background:var(--green); color:#fff;
+    display:grid; place-items:center; margin:0 auto 24px; animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.4); opacity:0} to{transform:scale(1); opacity:1}}
+  .done h2{font-size:clamp(44px,9vw,64px); font-weight:700; letter-spacing:-.035em; margin:0}
+  .done p{color:var(--muted); font-size:19px; max-width:520px; margin:14px auto 0}
+  .status{font-size:15px !important}
+  .status.ok{color:var(--green) !important; font-weight:500}
+
+  footer{max-width:760px; margin:40px auto 0; padding:22px 22px 48px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--faint); line-height:1.6}
+  .pending{color:#b26a00; font-weight:500}
+
+  @media (max-width:600px){
+    .card,.q{padding:20px 18px}
+    .stmt{font-size:18px}
+    .box{min-height:52px}
+    .box .t{display:none}
+    .ends{display:flex}
+    .hero{padding-top:56px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
+
+  /* ---- Results page ---- */
+  main.wide{max-width:1080px}
+  .nav-inner.wide{max-width:1080px}
+  .brand small{font-weight:500; color:var(--muted); margin-left:2px}
+  .who{font-size:13px; color:var(--muted); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .link-btn{font:inherit; font-size:13px; color:var(--blue); background:none; border:0; padding:0; cursor:pointer; text-decoration:none}
+  .link-btn:hover{text-decoration:underline}
+  .center-view{text-align:center; padding:96px 0 64px}
+  .center-view h1{font-size:clamp(56px,11vw,96px); line-height:1.02; font-weight:700; letter-spacing:-.04em; margin:0;
+    background:linear-gradient(100deg,#1f9d55 0%,#7bbf3a 45%,#b8860b 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .center-view h2{font-size:clamp(40px,8vw,56px); font-weight:700; letter-spacing:-.035em; margin:0}
+  .center-view p{color:var(--muted); font-size:19px; max-width:520px; margin:14px auto 0}
+  .center-view .actions{margin-top:30px; flex-direction:column; gap:14px}
+  .err{color:var(--red) !important; font-size:15px !important}
+  .lock{width:56px; height:56px; border-radius:16px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; margin:0 auto 22px; color:var(--muted)}
+
+  .dash-head{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; padding:56px 0 28px}
+  .dash-head h1{font-size:clamp(44px,8vw,72px); font-weight:700; letter-spacing:-.04em; line-height:1.02; margin:0}
+  .dash-head p{margin:8px 0 0; color:var(--muted)}
+  .tools{display:flex; gap:8px; flex-wrap:wrap}
+  .btn.sm{font-size:14px; padding:8px 16px}
+  .btn.light{background:var(--card); color:var(--blue); border:1px solid var(--line)}
+  .btn.light:hover{background:var(--field)}
+  .btn.danger{background:var(--red)}
+
+  .tiles{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  .tile{background:var(--card); border-radius:var(--radius); padding:22px}
+  .tile .k{font-size:13px; color:var(--muted); font-weight:500}
+  .tile .v{font-size:44px; font-weight:700; letter-spacing:-.03em; line-height:1.1; margin-top:6px}
+  .tile .s{margin-top:8px}
+
+  .vi{display:inline-block; font-size:12px; font-weight:600; padding:3px 10px; border-radius:980px; white-space:nowrap}
+  .vi-5{background:rgba(31,157,85,.14); color:#16804a}
+  .vi-4{background:rgba(0,113,227,.12); color:#0060c2}
+  .vi-3{background:rgba(134,134,139,.16); color:var(--muted)}
+  .vi-2{background:rgba(255,159,10,.16); color:#b26a00}
+  .vi-1{background:rgba(255,59,48,.14); color:#d70015}
+  .vi-0{background:var(--field); color:var(--faint)}
+  @media (prefers-color-scheme: dark){ .vi-5{color:#4cd07d} .vi-4{color:#4aa8ff} .vi-2{color:#ffb340} .vi-1{color:#ff6961} }
+
+  .sec{padding-top:64px}
+  .sec-head{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+  .sec-head .eyebrow{margin:0 0 4px}
+  .sec-head h2{font-size:clamp(30px,5vw,40px); font-weight:700; letter-spacing:-.03em; margin:0; line-height:1.1}
+
+  .panel{background:var(--card); border-radius:var(--radius); overflow:hidden}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table.wm{width:100%; border-collapse:collapse; font-size:14px; min-width:760px}
+  table.wm th{font-size:12px; font-weight:600; color:var(--muted); text-align:right; padding:14px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+  table.wm th:first-child{text-align:left; padding-left:22px}
+  table.wm td{padding:12px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; font-variant-numeric:tabular-nums}
+  table.wm td:first-child{text-align:left; padding-left:22px; line-height:1.4}
+  table.wm td:last-child, table.wm th:last-child{padding-right:22px; text-align:left}
+  table.wm tr.grp td{background:var(--field); font-weight:600; font-size:13px}
+  table.wm tr.total td{font-weight:700; font-size:15px; border-bottom:0}
+  .code{display:inline-block; min-width:38px; font-weight:600; color:var(--faint); font-size:12px}
+  .wmv{font-weight:600}
+  .meter{height:4px; background:var(--field); border-radius:4px; margin-top:6px; width:70px; margin-left:auto}
+  .meter i{display:block; height:100%; background:var(--blue); border-radius:4px}
+  .legend{display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; color:var(--muted); margin-top:12px}
+
+  .profile{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  .pcard{background:var(--card); border-radius:var(--radius); padding:22px}
+  .pcard h3{margin:0 0 14px; font-size:17px; font-weight:600}
+  .bar-row{display:grid; grid-template-columns:minmax(0,1fr) 120px 64px; gap:10px; align-items:center; font-size:14px; padding:5px 0}
+  .bar-row .lbl{overflow-wrap:anywhere}
+  .bar{height:8px; background:var(--field); border-radius:8px; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--blue); border-radius:8px}
+  .bar-row .n{text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  .comments{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  .clist{background:var(--card); border-radius:var(--radius); padding:22px}
+  .clist h3{margin:0 0 6px; font-size:17px}
+  .cm{padding:12px 0; border-top:1px solid var(--line); font-size:15px; line-height:1.45}
+  .cm:first-of-type{border-top:0}
+  .cm .by{display:block; font-size:12px; color:var(--faint); margin-top:4px}
+  .muted{color:var(--muted)}
+
+  .search{max-width:320px; margin:0 !important}
+  .resp{background:var(--card); border-radius:16px; margin-bottom:8px}
+  .resp summary{list-style:none; cursor:pointer; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px}
+  .resp summary::-webkit-details-marker{display:none}
+  .resp summary .t1{font-weight:600}
+  .resp summary .t2{font-size:13px; color:var(--muted); margin-top:2px}
+  .resp summary .scores{display:flex; gap:6px; flex:none}
+  .resp[open] summary{border-bottom:1px solid var(--line)}
+  .resp .body{padding:18px 20px 20px}
+  .rgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:6px; margin:6px 0 16px}
+  .rcell{background:var(--field); border-radius:10px; padding:8px 6px; text-align:center}
+  .rcell b{display:block; font-size:18px}
+  .rcell span{font-size:11px; color:var(--faint); font-weight:600}
+  .kv{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 20px; font-size:14px; margin-bottom:16px}
+  .kv div span{display:block; font-size:12px; color:var(--faint)}
+  .del-row{display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-top:14px; font-size:14px}
+  .empty{background:var(--card); border-radius:var(--radius); padding:48px 24px; text-align:center}
+  .empty h3{font-size:24px; margin:0}
+  .empty p{color:var(--muted); margin:10px auto 0; max-width:440px}
+  .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:980px; font-size:14px; z-index:20; opacity:0; transition:opacity .25s; pointer-events:none}
+  .toast.show{opacity:1}
+
+  @media (max-width:600px){ .who{display:none !important} }
+  @media (max-width:760px){
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .profile,.comments{grid-template-columns:minmax(0,1fr)}
+    .tile .v{font-size:36px}
+    .bar-row{grid-template-columns:minmax(0,1fr) 70px 56px}
+    .resp summary{flex-direction:column; align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner wide">
+    <span class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-8.5 5.5-14.5 15-16-1 10-7 16-15 16Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PiliCheck <small>Results</small>
+    </span>
+    <span class="nav-right">
+      <span class="who" id="who" hidden></span>
+      <button class="link-btn" id="signOutBtn" hidden>Sign out</button>
+      <a class="link-btn" href="./">Survey</a>
+    </span>
+  </div>
+</header>
+
+<main class="wide">
+
+  <!-- Loading -->
+  <section id="vLoading" class="center-view"><p>Loading…</p></section>
+
+  <!-- Firebase not configured yet -->
+  <section id="vSetup" class="center-view" hidden>
+    <h2>Almost ready.</h2>
+    <p>The results database isn't connected yet. Fill in <b>firebase-config.js</b> (see README), then reload this page.</p>
+  </section>
+
+  <!-- Signed out -->
+  <section id="vSignin" class="center-view" hidden>
+    <div class="lock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+    <h1>Results.</h1>
+    <p>Private to the research team. Sign in with the authorized Google account to view survey responses.</p>
+    <div class="actions center">
+      <button class="btn lg" id="signInBtn">Sign in with Google</button>
+      <p class="err" id="signInErr" hidden></p>
+    </div>
+  </section>
+
+  <!-- Wrong account -->
+  <section id="vDenied" class="center-view" hidden>
+    <div class="lock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+    <h2>No access.</h2>
+    <p id="deniedMsg">This account can't view the results.</p>
+    <div class="actions center">
+      <button class="btn" id="switchBtn">Use a different account</button>
+      <a class="btn ghost" href="./">Back to survey</a>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="vDash" hidden>
+    <div class="dash-head">
+      <div>
+        <p class="eyebrow" style="margin:0 0 6px">PiliCheck · UI &amp; UX Evaluation by IT Professionals</p>
+        <h1>Results.</h1>
+        <p id="summaryLine"></p>
+      </div>
+      <div class="tools">
+        <button class="btn sm light" id="refreshBtn">Refresh</button>
+        <button class="btn sm" id="csvBtn">Export CSV</button>
+      </div>
+    </div>
+
+    <div id="dashBody"></div>
+  </section>
+
+</main>
+
+<footer style="max-width:1080px">
+  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay</div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="questions.js"></script>
+<script>
+  setTimeout(() => { const v = document.getElementById("vLoading");
+    if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
+</script>
+<script type="module">
+import * as db from "./db.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const views = ["vLoading","vSetup","vSignin","vDenied","vDash"];
+const showView = v => views.forEach(id => $(id).hidden = id !== v);
+let rows = [];
+
+/* ---------- interpretation ---------- */
+const VI = [
+  [4.21, "Strongly Agree", 5], [3.41, "Agree", 4], [2.61, "Neutral", 3], [1.81, "Disagree", 2], [1.00, "Strongly Disagree", 1],
+];
+const interpret = m => { if (!m) return ["—", 0]; for (const [min, label, k] of VI) if (m >= min - 1e-9) return [label, k]; return ["Strongly Disagree", 1]; };
+const viChip = m => { const [l, k] = interpret(m); return `<span class="vi vi-${k}">${l}</span>`; };
+const f2 = n => (n ? n.toFixed(2) : "—");
+const avg = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ---------- statistics ---------- */
+function itemStats(code){
+  const f = [0,0,0,0,0,0];                     // f[1]..f[5]
+  rows.forEach(r => { const v = Number(r[code]); if (v >= 1 && v <= 5) f[v]++; });
+  const n = f.slice(1).reduce((a,b)=>a+b,0);
+  const wm = n ? (f[1]*1 + f[2]*2 + f[3]*3 + f[4]*4 + f[5]*5) / n : 0;
+  return { f, n, wm };
+}
+
+function partTable(groups, partKey, label){
+  const letters = "ABCDEFGH";
+  let html = "", tsv = [["Indicator","SA (5)","A (4)","N (3)","D (2)","SD (1)","Weighted Mean","Interpretation"].join("\t")];
+  const allWm = [];
+  groups.forEach((g, gi) => {
+    const stats = g.items.map(([code, text]) => ({ code, text, ...itemStats(code) }));
+    const gwm = avg(stats.map(s => s.wm).filter(Boolean));
+    html += `<tr class="grp"><td>${letters[gi]}. ${esc(g.title)}</td><td colspan="5"></td><td class="wmv">${f2(gwm)}</td><td>${viChip(gwm)}</td></tr>`;
+    tsv.push([`${letters[gi]}. ${g.title}`,"","","","","",f2(gwm),interpret(gwm)[0]].join("\t"));
+    stats.forEach(s => {
+      allWm.push(s.wm);
+      html += `<tr><td><span class="code">${s.code}</span> ${esc(s.text)}</td>
+        <td>${s.f[5]}</td><td>${s.f[4]}</td><td>${s.f[3]}</td><td>${s.f[2]}</td><td>${s.f[1]}</td>
+        <td><span class="wmv">${f2(s.wm)}</span><div class="meter"><i style="width:${(s.wm/5*100).toFixed(1)}%"></i></div></td>
+        <td>${viChip(s.wm)}</td></tr>`;
+      tsv.push([`${s.code}. ${s.text}`, s.f[5], s.f[4], s.f[3], s.f[2], s.f[1], f2(s.wm), interpret(s.wm)[0]].join("\t"));
+    });
+  });
+  const overall = avg(allWm.filter(Boolean));
+  html += `<tr class="total"><td>Overall weighted mean · ${label}</td><td colspan="5"></td><td>${f2(overall)}</td><td>${viChip(overall)}</td></tr>`;
+  tsv.push([`Overall weighted mean (${label})`,"","","","","",f2(overall),interpret(overall)[0]].join("\t"));
+  window.__tsv = window.__tsv || {}; window.__tsv[partKey] = tsv.join("\n");
+  return { overall, html: `<div class="panel"><div class="scroll"><table class="wm">
+    <thead><tr><th>Indicator</th><th>SA (5)</th><th>A (4)</th><th>N (3)</th><th>D (2)</th><th>SD (1)</th><th>WM</th><th>Interpretation</th></tr></thead>
+    <tbody>${html}</tbody></table></div></div>` };
+}
+
+function profileCards(){
+  return PROFILE.filter(f => f.type === "chips" && f.name !== "tried").map(f => {
+    const counts = new Map(f.options.map(o => [o, 0]));
+    rows.forEach(r => { const v = r[f.name] || "No answer"; counts.set(v, (counts.get(v) || 0) + 1); });
+    const n = rows.length || 1;
+    const bars = [...counts].map(([o, c]) => `<div class="bar-row"><span class="lbl">${esc(o)}</span>
+      <span class="bar"><i style="width:${(c/n*100).toFixed(1)}%"></i></span><span class="n">${c} · ${Math.round(c/n*100)}%</span></div>`).join("");
+    return `<div class="pcard"><h3>${esc(f.label)}</h3>${bars}</div>`;
+  }).join("");
+}
+
+const who = r => r.respondent_name ? esc(r.respondent_name) : "Anonymous";
+
+function commentsHTML(key, title){
+  const list = rows.filter(r => (r[key] || "").trim());
+  return `<div class="clist"><h3>${title}</h3><p class="muted" style="margin:0 0 6px;font-size:13px">${list.length} comment${list.length === 1 ? "" : "s"}</p>
+    ${list.length ? list.map(r => `<div class="cm">${esc(r[key])}<span class="by">${who(r)} · ${esc(r.role)} · ${esc(r.submittedLocal)}</span></div>`).join("")
+      : `<p class="muted" style="font-size:15px">No comments yet.</p>`}</div>`;
+}
+
+function respHTML(r){
+  const cells = codes => codes.map(c => `<div class="rcell"><span>${c}</span><b>${esc(r[c])}</b></div>`).join("");
+  const uiCodes = UI_GROUPS.flatMap(g => g.items.map(i => i[0])), uxCodes = UX_GROUPS.flatMap(g => g.items.map(i => i[0]));
+  return `<details class="resp" data-id="${esc(r.id)}" data-search="${esc([r.id, r.respondent_name, r.role, r.sex, r.age, r.device, r.ui_comments, r.ux_comments].join(" ").toLowerCase())}">
+    <summary><div><div class="t1">${who(r)} <span class="muted" style="font-weight:400">· ${esc(r.role)}</span></div>
+      <div class="t2">${esc(r.submittedLocal)} · ${esc(r.id)}</div></div>
+      <div class="scores"><span class="vi vi-${interpret(r.ui_mean)[1]}">UI ${f2(Number(r.ui_mean))}</span><span class="vi vi-${interpret(r.ux_mean)[1]}">UX ${f2(Number(r.ux_mean))}</span></div></summary>
+    <div class="body">
+      <div class="kv">${PROFILE.map(f => `<div><span>${esc(f.label)}</span>${esc(r[f.name] || "—")}</div>`).join("")}</div>
+      <div class="muted" style="font-size:13px;font-weight:600">User Interface</div><div class="rgrid">${cells(uiCodes)}</div>
+      <div class="muted" style="font-size:13px;font-weight:600">User Experience</div><div class="rgrid">${cells(uxCodes)}</div>
+      ${r.ui_comments ? `<p style="margin:0 0 8px"><b>UI comments:</b> ${esc(r.ui_comments)}</p>` : ""}
+      ${r.ux_comments ? `<p style="margin:0"><b>UX comments:</b> ${esc(r.ux_comments)}</p>` : ""}
+      <div class="del-row"><span class="muted del-ask" hidden>Delete this response permanently?</span>
+        <button class="btn sm light del-cancel" hidden>Cancel</button>
+        <button class="btn sm danger del-yes" hidden>Delete</button>
+        <button class="link-btn del-start" style="color:var(--red)">Delete response</button></div>
+    </div></details>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const n = rows.length;
+  $("summaryLine").textContent = `${n} respondent${n === 1 ? "" : "s"} · Updated ${new Date().toLocaleTimeString("en-PH", { hour:"numeric", minute:"2-digit" })}`;
+  $("csvBtn").disabled = !n;
+  if (!n){
+    const survey = new URL("./", location.href).href;
+    $("dashBody").innerHTML = `<div class="empty"><h3>No responses yet.</h3>
+      <p>Share your survey link. Responses appear here as soon as they're submitted.</p>
+      <p style="margin-top:14px"><a href="${esc(survey)}" style="color:var(--blue)">${esc(survey)}</a></p></div>`;
+    return;
+  }
+  const ui = partTable(UI_GROUPS, "ui", "User Interface");
+  const ux = partTable(UX_GROUPS, "ux", "User Experience");
+  const overall = avg([ui.overall, ux.overall].filter(Boolean));
+  const tile = (k, v, sub) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  $("dashBody").innerHTML = `
+    <div class="tiles">
+      ${tile("Respondents", n, `<span class="muted" style="font-size:13px">IT professionals</span>`)}
+      ${tile("User Interface", f2(ui.overall), viChip(ui.overall))}
+      ${tile("User Experience", f2(ux.overall), viChip(ux.overall))}
+      ${tile("Overall", f2(overall), viChip(overall))}
+    </div>
+    <div class="legend"><span><b>Scale:</b></span><span>4.21–5.00 Strongly Agree</span><span>3.41–4.20 Agree</span><span>2.61–3.40 Neutral</span><span>1.81–2.60 Disagree</span><span>1.00–1.80 Strongly Disagree</span></div>
+
+    <div class="sec"><div class="sec-head"><div><p class="eyebrow">Part II · User Interface</p><h2>How it looks.</h2></div>
+      <button class="btn sm light" data-copy="ui">Copy table</button></div>${ui.html}</div>
+
+    <div class="sec"><div class="sec-head"><div><p class="eyebrow">Part III · User Experience</p><h2>How it works.</h2></div>
+      <button class="btn sm light" data-copy="ux">Copy table</button></div>${ux.html}</div>
+
+    <div class="sec"><div class="sec-head"><div><p class="eyebrow">Part I</p><h2>Respondent profile.</h2></div></div>
+      <div class="profile">${profileCards()}</div></div>
+
+    <div class="sec"><div class="sec-head"><div><p class="eyebrow">Open-ended</p><h2>Comments.</h2></div></div>
+      <div class="comments">${commentsHTML("ui_comments","User Interface")}${commentsHTML("ux_comments","User Experience")}</div></div>
+
+    <div class="sec"><div class="sec-head"><div><p class="eyebrow">Individual responses</p><h2>Respondents.</h2></div>
+      <input type="text" class="search" id="search" placeholder="Search name, role, comments…" aria-label="Search respondents"></div>
+      <div id="respList">${rows.map(respHTML).join("")}</div>
+      <p class="muted" id="noMatch" hidden>No respondents match your search.</p></div>`;
+}
+
+async function load(){
+  $("refreshBtn").disabled = true;
+  try{
+    rows = await db.listResponses();
+    render();
+  }catch(e){
+    console.error(e);
+    if (e.code === "permission-denied"){
+      $("deniedMsg").textContent = "The database refused access for this account. Check that firestore.rules has been published with your email.";
+      showView("vDenied"); return;
+    }
+    $("dashBody").innerHTML = `<div class="empty"><h3>Couldn't load responses.</h3><p>${esc(e.message)}</p></div>`;
+  }finally{
+    $("refreshBtn").disabled = false;
+  }
+}
+
+/* ---------- actions ---------- */
+function copyText(text){
+  const done = () => toast("Table copied. Paste it into Word or Excel.");
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(done).catch(() => fallback());
+  fallback();
+  function fallback(){ const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch { toast("Couldn't copy."); } ta.remove(); }
+}
+
+function exportCSV(){
+  const cols = ["id","submittedLocal","consent", ...PROFILE.map(f => f.name), ...ALL_ITEMS.map(i => i[0]), "ui_mean","ux_mean","ui_comments","ux_comments"];
+  const cell = v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  const csv = "﻿" + [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+  const d = new Date(); a.download = `pilicheck-responses-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+$("dashBody").addEventListener("click", async e => {
+  const copy = e.target.closest("[data-copy]");
+  if (copy) return copyText(window.__tsv[copy.dataset.copy]);
+  const box = e.target.closest(".resp"); if (!box) return;
+  const q = s => box.querySelector(s);
+  const ask = on => { q(".del-ask").hidden = q(".del-yes").hidden = q(".del-cancel").hidden = !on; q(".del-start").hidden = on; };
+  if (e.target.closest(".del-start")) ask(true);
+  if (e.target.closest(".del-cancel")) ask(false);
+  if (e.target.closest(".del-yes")){
+    const id = box.dataset.id; q(".del-yes").disabled = true;
+    try { await db.deleteResponse(id); rows = rows.filter(r => r.id !== id); render(); toast("Response deleted."); }
+    catch(err){ toast("Couldn't delete: " + err.message); q(".del-yes").disabled = false; }
+  }
+});
+$("dashBody").addEventListener("input", e => {
+  if (e.target.id !== "search") return;
+  const term = e.target.value.trim().toLowerCase(); let shown = 0;
+  document.querySelectorAll("#respList .resp").forEach(d => { const ok = !term || d.dataset.search.includes(term); d.hidden = !ok; shown += ok; });
+  $("noMatch").hidden = shown > 0;
+});
+$("refreshBtn").addEventListener("click", load);
+$("csvBtn").addEventListener("click", exportCSV);
+
+$("signInBtn").addEventListener("click", async () => {
+  $("signInErr").hidden = true;
+  try { await db.signIn(); }
+  catch(e){ if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request"){ $("signInErr").textContent = "Sign-in failed: " + (e.message || e.code); $("signInErr").hidden = false; } }
+});
+$("switchBtn").addEventListener("click", async () => { await db.signOut(); try { await db.signIn(); } catch {} });
+$("signOutBtn").addEventListener("click", () => db.signOut());
+
+/* ---------- auth gate ---------- */
+if (!db.configured) showView("vSetup");
+db.watchUser(u => {
+  if (!db.configured) return;
+  $("who").hidden = $("signOutBtn").hidden = !u;
+  $("who").textContent = u ? u.email : "";
+  if (!u) return showView("vSignin");
+  if (!db.isOwnerUser(u)){
+    $("deniedMsg").textContent = `You're signed in as ${u.email}. Only the research team's account can view the results.`;
+    return showView("vDenied");
+  }
+  showView("vDash");
+  load();
+});
+</script>
+</body>
+</html>
