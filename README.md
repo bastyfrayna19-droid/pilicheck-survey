@@ -65,7 +65,7 @@ If you add or remove questions, also update the field list in `firestore.rules` 
 
 ## The research instrument (for Chapter 3 / Appendix)
 
-**Respondents:** IT professionals with 4–5 years of professional experience who have used or tested PiliCheck. The survey only lets respondents continue if they answer **Yes** to having used PiliCheck and **4–5 years** for IT experience.
+**Respondents:** IT professionals of any experience level who have used or tested PiliCheck. The survey only lets respondents continue if they answer **Yes** to having used PiliCheck. Years of IT experience is recorded in the profile (less than 1 year, 1–3, 4–5, 6–10, more than 10 years).
 
 **About the app:** PiliCheck is a progressive web app (PWA). Its main function (pili leaf disease detection) is not yet working. Respondents are told this on the first screen and at the start of Parts II and III, and they evaluate only the app's user interface and user experience, not detection accuracy.
 

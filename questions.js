@@ -7,7 +7,7 @@ const PROFILE = [
   { name:"sex", label:"Sex", type:"chips", options:["Male","Female","Prefer not to say"] },
   { name:"age", label:"Age", type:"chips", options:["21–25","26–30","31–35","36–40","41 and above"] },
   { name:"role", label:"Current role / specialization", type:"chips", options:["Software Developer / Engineer","Web Developer","Mobile App Developer","UI/UX Designer","QA / Software Tester","Systems Analyst","IT Instructor / Faculty","Other IT role"] },
-  { name:"it_experience", label:"Years of professional experience in IT", type:"chips", options:["Less than 4 years","4–5 years","More than 5 years"] },
+  { name:"it_experience", label:"Years of professional experience in IT", type:"chips", options:["Less than 1 year","1–3 years","4–5 years","6–10 years","More than 10 years"] },
   { name:"device", label:"How did you use PiliCheck?", type:"chips", options:["Installed on phone (home screen)","Phone browser","Tablet","Laptop / desktop browser"] },
 ];
 
