@@ -409,6 +409,14 @@
   .ck-add select,.ck-add input{margin:0 !important; font:inherit; font-size:15px; color:var(--text); background:var(--field); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0}
   .hide-done .ck-item.is-done{display:none}
 
+  /* ---- report ---- */
+  .rp-opts{display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; background:var(--card); border-radius:14px; padding:12px 18px; margin:0 0 14px; font-size:14px; color:var(--muted)}
+  .rp-opts label{display:inline-flex; align-items:center; gap:8px; cursor:pointer}
+  .rp-opts input[type=number]{width:64px; font:inherit; font-size:15px; color:var(--text); background:var(--field); border:1px solid var(--line); border-radius:10px; padding:6px 8px}
+  .rp-opts input[type=checkbox]{width:18px; height:18px; accent-color:var(--blue)}
+  .rp-paper{background:#fff; color:#000; border-radius:16px; padding:clamp(20px,5vw,64px) clamp(16px,6vw,80px); box-shadow:0 1px 3px rgba(0,0,0,.08), 0 8px 30px rgba(0,0,0,.06); overflow-x:auto}
+  .rp-paper table{min-width:620px}
+  .rp-paper .rp-copy{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif; font-size:12px; margin-left:8px; font-weight:500; color:#0071e3}
   /* ---- paper ---- */
   .seg-sm{margin:0 0 14px}
   .seg-sm button{font-size:13px; padding:7px 16px}
@@ -523,6 +531,7 @@
     <div class="seg-wrap">
       <div class="seg" role="tablist" aria-label="Dashboard sections">
         <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button role="tab" data-tab="report" aria-selected="false">Report</button>
         <button role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
         <button role="tab" data-tab="checklist" aria-selected="false">Checklist</button>
         <button role="tab" data-tab="paper" aria-selected="false">Paper</button>
@@ -532,6 +541,31 @@
     <div id="pOverview" role="tabpanel">
     <div id="dashBody"></div>
     <div id="adminBody"></div>
+    </div>
+
+    <!-- Report -->
+    <div id="pReport" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" style="margin:0 0 4px">SOP 1 · Tables, findings and recommendations</p>
+          <h2>Report.</h2>
+          <p class="muted" id="rpMeta"></p>
+        </div>
+        <div class="tools">
+          <button class="btn sm" type="button" id="rpCopyAll">Copy for Google Docs</button>
+          <button class="btn sm light" type="button" id="rpDocx">Download Word file</button>
+          <button class="btn sm light" type="button" id="rpPolish">Polish with assistant</button>
+        </div>
+      </div>
+      <div class="rp-opts">
+        <label>Start table numbers at <input type="number" id="rpStart" min="1" max="99" value="1"></label>
+        <label class="chk"><input type="checkbox" id="rpProfile" checked> Profile table</label>
+        <label class="chk"><input type="checkbox" id="rpTablesOn" checked> UI, UX and summary tables</label>
+        <label class="chk"><input type="checkbox" id="rpFindingsOn" checked> Findings</label>
+        <label class="chk"><input type="checkbox" id="rpRecsOn" checked> Recommendations</label>
+      </div>
+      <div class="rp-paper" id="rpPaper"></div>
+      <p class="fine"><b>Copy for Google Docs</b> keeps the table borders and Times New Roman 12: click where it should go in your doc and press Ctrl+V. <b>Download Word file</b> gives a .docx you can also open in Google Docs (File → Open → Upload). The findings and recommendations are written automatically from the numbers, so read them over before submitting.</p>
     </div>
 
     <!-- Assistant -->
@@ -619,14 +653,14 @@
 </main>
 
 <footer style="max-width:1080px">
-  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261210-4</div>
+  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261211-1</div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="questions.js?v=20261210-4"></script>
-<script src="suggestions.js?v=20261210-4"></script>
-<script src="checklist-seed.js?v=20261210-4"></script>
+<script src="questions.js?v=20261211-1"></script>
+<script src="suggestions.js?v=20261211-1"></script>
+<script src="checklist-seed.js?v=20261211-1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
@@ -634,8 +668,8 @@
     if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
 </script>
 <script type="module">
-import * as db from "./db.js?v=20261210-4";
-import { DASHBOARD } from "./dashboard-config.js?v=20261210-4";
+import * as db from "./db.js?v=20261211-1";
+import { DASHBOARD } from "./dashboard-config.js?v=20261211-1";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -895,6 +929,7 @@ async function load(){
   try{
     rows = await db.listResponses();
     render();
+    if (typeof currentTab !== "undefined" && currentTab === "report") renderReport();
   }catch(e){
     console.error(e);
     if (e.code === "permission-denied"){
@@ -963,8 +998,8 @@ $("signOutBtn").addEventListener("click", () => db.signOut());
 /* =====================================================================
    Dashboard tabs: Overview · Assistant · Checklist · Paper comments
    ===================================================================== */
-const TABS = ["overview", "assistant", "checklist", "paper"];
-const PANELS = { overview: "pOverview", assistant: "pAssistant", checklist: "pChecklist", paper: "pPaper" };
+const TABS = ["overview", "report", "assistant", "checklist", "paper"];
+const PANELS = { overview: "pOverview", report: "pReport", assistant: "pAssistant", checklist: "pChecklist", paper: "pPaper" };
 let currentTab = "overview";
 const workerOn = () => Boolean(DASHBOARD.workerUrl);
 // Which Google Doc is the paper: dashboard-config.js by default, or the one an admin chose (shared in the database).
@@ -1095,6 +1130,7 @@ function showTab(name, { push = true } = {}){
   document.querySelector(".dash-head .tools").style.display = name === "overview" ? "" : "none";
   if (push){ try { history.replaceState(null, "", name === "overview" ? location.pathname : "#" + name); } catch {} }
   if (name === "assistant") openAssistant();
+  if (name === "report"){ $("rpPolish").hidden = !workerOn(); renderReport(); }
   if (name === "paper") showPaperView(paperView);
 }
 document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
@@ -1434,6 +1470,281 @@ $("ckHideDone").addEventListener("click", e => {
   $("ckBody").classList.toggle("hide-done", on);
   e.target.setAttribute("aria-pressed", String(on));
   e.target.textContent = on ? "Show done" : "Hide done";
+});
+
+
+/* =====================================================================
+   Report tab: SOP 1 tables, findings and recommendations, generated
+   from the live responses; copy into Google Docs or download as Word.
+   ===================================================================== */
+const DOCX_SRC = "https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js";
+const r2 = x => Math.round(x * 100) / 100;
+const VI_PHRASE = { 5: "highly acceptable", 4: "acceptable", 3: "only moderately acceptable", 2: "not acceptable", 1: "not acceptable", 0: "not yet rated" };
+const amp = t => String(t).replace(/ & /g, " and ");
+const NUMW = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+const numWord = k => NUMW[k] || String(k);
+const PROFILE_NOUN = { sex: "sex", age: "age", role: "role", it_experience: "years of IT experience", device: "how they used PiliCheck" };
+const quoteItems = items => listJoin(items.map(i => `${i.code} (“${i.text.replace(/\.$/, "")}”)`));
+const listJoin = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + (a.length > 2 ? "," : "") + " and " + a[a.length - 1];
+const stmtClause = t => { t = t.replace(/\.$/, ""); return /^PiliCheck\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+const PROFILE_PHRASE = {
+  sex: c => c === "Prefer not to say" ? "preferred not to state their sex" : `were ${c.toLowerCase()}`,
+  age: c => `were aged ${c}`,
+  role: c => c === "Other IT role" ? "had other IT roles" : `were in the ${c} role`,
+  it_experience: c => `had ${c.toLowerCase()} of IT experience`,
+  device: c => ({ "Installed on phone (home screen)": "used PiliCheck installed on a phone's home screen", "Phone browser": "used PiliCheck in a phone browser",
+                  "Tablet": "used PiliCheck on a tablet", "Laptop / desktop browser": "used PiliCheck in a laptop or desktop browser" }[c] || `used PiliCheck through ${c}`),
+};
+
+function rpData(){
+  const n = rows.length;
+  const parts = [["ui", "User Interface", UI_GROUPS], ["ux", "User Experience", UX_GROUPS]].map(([key, label, groups]) => {
+    const gs = groups.map((g, gi) => {
+      const items = g.items.map(([code, text]) => ({ code, text, ...itemStats(code) }));
+      return { letter: "ABCDEFGH"[gi], title: g.title, items, wm: avg(items.map(i => i.wm).filter(Boolean)) };
+    });
+    const items = gs.flatMap(g => g.items.map(i => ({ ...i, group: g.title })));
+    return { key, label, groups: gs, items, wm: avg(items.map(i => i.wm).filter(Boolean)) };
+  });
+  const overall = avg(parts.flatMap(p => p.items).map(i => i.wm).filter(Boolean));
+  const profile = PROFILE.filter(f => f.type === "chips" && f.name !== "tried").map(f => {
+    const counts = new Map(f.options.map(o => [o, 0]));
+    rows.forEach(r => { const v = r[f.name] || "No answer"; counts.set(v, (counts.get(v) || 0) + 1); });
+    return { name: f.name, label: f.label, rows: [...counts].map(([c, k]) => [c, k, n ? k / n * 100 : 0]) };
+  });
+  return { n, parts, overall, profile };
+}
+
+function rpFindings(d){
+  const out = [];
+  const pct = p => `${Math.round(p)}%`;
+  // profile
+  const prof = d.profile.map(v => {
+    const max = Math.max(...v.rows.map(r => r[1])); if (!max) return "";
+    const top = v.rows.filter(r => r[1] === max);
+    const phrase = PROFILE_PHRASE[v.name] || (c => `chose ${c}`);
+    if (top.length > 1) return `The respondents were evenly split by ${PROFILE_NOUN[v.name] || v.label.toLowerCase()} across ${listJoin(top.map(r => v.name === "it_experience" ? r[0].toLowerCase() : r[0]))} (${max} each, ${pct(top[0][2])}).`;
+    const [c, k, p] = top[0];
+    return `${p > 50 ? "Most respondents" : "The largest group of respondents"} ${phrase(c)} (${k}, ${pct(p)}).`;
+  }).filter(Boolean);
+  out.push({ head: "Profile of the respondents", text: `A total of ${d.n} IT professional${d.n === 1 ? "" : "s"} evaluated PiliCheck. ` + prof.join(" ") });
+
+  d.parts.forEach(p => {
+    const [vi, k] = interpret(p.wm);
+    const gmax = Math.max(...p.groups.map(g => r2(g.wm))), gmin = Math.min(...p.groups.map(g => r2(g.wm)));
+    const topG = p.groups.filter(g => r2(g.wm) === gmax), lowG = p.groups.filter(g => r2(g.wm) === gmin);
+    const imax = Math.max(...p.items.map(i => r2(i.wm))), imin = Math.min(...p.items.map(i => r2(i.wm)));
+    const topI = p.items.filter(i => r2(i.wm) === imax), lowI = p.items.filter(i => r2(i.wm) === imin);
+    let t = `In terms of ${p.label.toLowerCase()}, PiliCheck obtained an overall weighted mean of ${f2(p.wm)}, interpreted as ${vi}. This indicates that the IT professionals found the ${p.label.toLowerCase()} of PiliCheck ${VI_PHRASE[k]}. `;
+    if (gmax === gmin) t += `All indicators obtained the same weighted mean of ${f2(gmax)}. `;
+    else t += `Among the indicators, ${amp(listJoin(topG.map(g => g.title)))} obtained the highest weighted mean (${f2(gmax)}), while ${amp(listJoin(lowG.map(g => g.title)))} obtained the lowest (${f2(gmin)}, ${interpret(gmin)[0]}). `;
+    if (imax === imin) t += `Every item obtained the same weighted mean of ${f2(imax)}.`;
+    else {
+      t += topI.length > 3
+        ? `${numWord(topI.length)} items obtained the highest weighted mean of ${f2(imax)}: ${listJoin(topI.map(i => i.code))}. `
+        : `The highest-rated ${topI.length > 1 ? "items were" : "item was"} ${quoteItems(topI)}, ${topI.length > 1 ? "each " : ""}with a weighted mean of ${f2(imax)}. `;
+      t += lowI.length > 3
+        ? `${numWord(lowI.length)} items obtained the lowest weighted mean of ${f2(imin)} (${interpret(imin)[0]}): ${listJoin(lowI.map(i => i.code))}.`
+        : `The lowest-rated ${lowI.length > 1 ? "items were" : "item was"} ${quoteItems(lowI)}, ${lowI.length > 1 ? "each " : ""}with a weighted mean of ${f2(imin)} (${interpret(imin)[0]}).`;
+    }
+    out.push({ head: `SOP 1${p.key === "ui" ? "a" : "b"}. ${p.label}`, text: t });
+  });
+
+  const [ovi, ok] = interpret(d.overall);
+  out.push({ head: "Overall", text: `Taken together, the user interface (${f2(d.parts[0].wm)}) and user experience (${f2(d.parts[1].wm)}) of PiliCheck obtained a combined weighted mean of ${f2(d.overall)}, interpreted as ${ovi}. ${d.overall >= 3.41 ? `Since this is above the acceptable level of 3.41, PiliCheck's UI and UX are ${VI_PHRASE[ok]} to IT professionals.` : `Since this is below the acceptable level of 3.41, PiliCheck's UI and UX need improvement before deployment.`} Because PiliCheck's disease-detection feature was still under development, these findings cover the app's design and ease of use only.` });
+  return out;
+}
+
+function rpRecommendations(d){
+  const recs = [];
+  const all = d.parts.flatMap(p => p.items).filter(i => i.wm).sort((a, b) => a.wm - b.wm);
+  const weak = all.filter(i => tierOf(i.wm) !== "hi");
+  const action = (i) => { const s = (SUGGEST[i.code] || {})[tierOf(i.wm)] || ""; const m = s.match(/^[^.]*\.\s+(.*)$/); return m ? m[1] : s; };
+  if (weak.length){
+    weak.slice(0, 6).forEach(i => recs.push(`Improve ${amp(i.group).toLowerCase()} (${i.code}, ${f2(i.wm)}, ${interpret(i.wm)[0]}): ${action(i)}`));
+  } else {
+    recs.push(`Maintain the strengths of PiliCheck's interface and experience, since every item was rated Strongly Agree.`);
+    all.slice(0, 2).forEach(i => recs.push(`Continue refining ${amp(i.group).toLowerCase()} (${i.code}, ${f2(i.wm)}), one of the lowest-rated areas: ${(SUGGEST[i.code] || {}).mid || ""}`));
+  }
+  const said = [...rows].reverse().map((r, i) => ({ r, i: i + 1 }))
+    .flatMap(({ r, i }) => [r.ui_comments, r.ux_comments].filter(c => (c || "").trim()).map(c => `“${c.trim()}” (Respondent ${i})`));
+  if (said.length) recs.push(`Consider the respondents' written feedback, such as ${listJoin(said.slice(0, 3))}.`);
+  recs.push("Complete the disease-detection feature and evaluate it with both IT professionals and pili farmers, since this evaluation covered the user interface and user experience only.");
+  recs.push(`Future researchers may involve more respondents to strengthen the findings; this evaluation had ${d.n} IT professional${d.n === 1 ? "" : "s"}.`);
+  return recs;
+}
+
+/* ---------- shared table model (used by preview, Google Docs copy and Word) ---------- */
+function rpTables(d, start){
+  let t = start;
+  const tables = [];
+  tables.push({ key: "profile", title: "Profile of the Respondents", head: ["Profile", "Category", "Frequency (f)", "Percentage (%)"],
+    widths: [30, 40, 15, 15],
+    rows: d.profile.flatMap(v => [
+      ...v.rows.map(([c, k, p], i) => ({ cells: [i === 0 ? v.label : "", c, String(k), p.toFixed(2)] })),
+      { cells: ["", "Total", String(d.n), d.n ? "100.00" : "0.00"], bold: true },
+    ]) });
+  d.parts.forEach(p => tables.push({ key: p.key, title: `Respondents' Evaluation of PiliCheck in Terms of ${p.label} (${p.key.toUpperCase()})`,
+    head: ["Indicators", "SA (5)", "A (4)", "N (3)", "D (2)", "SD (1)", "Weighted Mean", "Interpretation"],
+    widths: [37, 5.5, 5.5, 5.5, 5.5, 5.5, 14, 21.5],
+    rows: [
+      ...p.groups.flatMap(g => [
+        { cells: [`${g.letter}. ${g.title}`, "", "", "", "", "", f2(g.wm), interpret(g.wm)[0]], bold: true },
+        ...g.items.map(i => ({ cells: [`${i.code}. ${i.text}`, i.f[5], i.f[4], i.f[3], i.f[2], i.f[1], f2(i.wm), interpret(i.wm)[0]].map(String), indent: true })),
+      ]),
+      { cells: [`Overall Weighted Mean (${p.label})`, "", "", "", "", "", f2(p.wm), interpret(p.wm)[0]], bold: true },
+    ] }));
+  tables.push({ key: "summary", title: "Summary of the Evaluation of PiliCheck (SOP 1)", head: ["Area", "Weighted Mean", "Interpretation"], widths: [50, 20, 30],
+    rows: [
+      ...d.parts.map(p => ({ cells: [p.label, f2(p.wm), interpret(p.wm)[0]] })),
+      { cells: ["Overall", f2(d.overall), interpret(d.overall)[0]], bold: true },
+    ] });
+  tables.forEach(tb => tb.num = t++);
+  return tables;
+}
+const LEGEND = "Legend: 4.21–5.00 Strongly Agree (SA); 3.41–4.20 Agree (A); 2.61–3.40 Neutral (N); 1.81–2.60 Disagree (D); 1.00–1.80 Strongly Disagree (SD)";
+
+function rpOpts(){
+  return {
+    start: Math.max(1, parseInt($("rpStart").value, 10) || 1),
+    profile: $("rpProfile").checked, tables: $("rpTablesOn").checked, findings: $("rpFindingsOn").checked, recs: $("rpRecsOn").checked,
+  };
+}
+
+/* HTML with inline styles so Google Docs keeps fonts, borders and alignment when pasted. */
+function rpHTML(forPreview){
+  const d = rpData(), o = rpOpts(), tables = rpTables(d, o.start);
+  const F = "font-family:'Times New Roman',Times,serif;font-size:12pt;";
+  const cell = (txt, { th = false, left = false, bold = false, indent = false, w } = {}) =>
+    `<${th ? "th" : "td"} style="${F}border:1px solid #000;padding:3pt 5pt;vertical-align:middle;text-align:${left ? "left" : "center"};${bold || th ? "font-weight:bold;" : ""}${indent ? "padding-left:14pt;" : ""}${w ? `width:${w}%;` : ""}">${esc(txt)}</${th ? "th" : "td"}>`;
+  const tableHTML = tb => `<p style="${F}margin:12pt 0 6pt;"><b>Table ${tb.num}.</b> ${esc(tb.title)}${forPreview ? ` <button class="link-btn rp-copy" type="button" data-rpcopy="${tb.key}">Copy table</button>` : ""}</p>
+    <table style="border-collapse:collapse;width:100%;${F}" data-rptable="${tb.key}"><thead><tr>${tb.head.map((h, i) => cell(h, { th: true, w: tb.widths[i] })).join("")}</tr></thead>
+    <tbody>${tb.rows.map(r => `<tr>${r.cells.map((c, i) => cell(c, { left: i === 0 || (tb.key === "profile" && i === 1) || (tb.key === "summary" && i === 0), bold: r.bold, indent: i === 0 && r.indent })).join("")}</tr>`).join("")}</tbody></table>
+    ${tb.key === "profile" ? "" : `<p style="${F}font-size:10pt;font-style:italic;margin:4pt 0 0;">${esc(LEGEND)}</p>`}`;
+  const P = t => `<p style="${F}margin:0 0 8pt;line-height:1.5;text-align:justify;">${esc(t)}</p>`;
+  let html = `<div style="${F}">`;
+  if (o.profile) html += tableHTML(tables[0]);
+  if (o.tables) html += tables.slice(1).map(tableHTML).join("");
+  if (o.findings){
+    html += `<p style="${F}margin:18pt 0 6pt;"><b>Findings</b></p>`;
+    rpFindings(d).forEach(f => { html += `<p style="${F}margin:8pt 0 4pt;"><i>${esc(f.head)}</i></p>` + P(f.text); });
+  }
+  if (o.recs){
+    html += `<p style="${F}margin:18pt 0 6pt;"><b>Recommendations</b></p>`;
+    rpRecommendations(d).forEach((r, i) => { html += P(`${i + 1}. ${r}`); });
+  }
+  return html + "</div>";
+}
+
+function rpPlain(){
+  const d = rpData(), o = rpOpts(), tables = rpTables(d, o.start), L = [];
+  const tsv = tb => [`Table ${tb.num}. ${tb.title}`, tb.head.join("\t"), ...tb.rows.map(r => r.cells.join("\t")), tb.key === "profile" ? "" : LEGEND, ""].join("\n");
+  if (o.profile) L.push(tsv(tables[0]));
+  if (o.tables) tables.slice(1).forEach(tb => L.push(tsv(tb)));
+  if (o.findings){ L.push("Findings"); rpFindings(d).forEach(f => L.push(f.head, f.text, "")); }
+  if (o.recs){ L.push("Recommendations"); rpRecommendations(d).forEach((r, i) => L.push(`${i + 1}. ${r}`)); }
+  return L.join("\n");
+}
+
+function renderReport(){
+  const n = rows.length;
+  $("rpMeta").textContent = `Generated from ${n} response${n === 1 ? "" : "s"} · updates automatically when responses change`;
+  if (!n){ $("rpPaper").innerHTML = `<div class="empty" style="background:transparent"><h3>No responses yet.</h3><p>The tables, findings and recommendations appear here once IT professionals answer the survey.</p></div>`; return; }
+  $("rpPaper").innerHTML = rpHTML(true);
+}
+
+async function copyRich(html, plain, msg){
+  try {
+    if (window.ClipboardItem && navigator.clipboard?.write){
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([plain], { type: "text/plain" }) })]);
+      return toast(msg);
+    }
+  } catch {}
+  const box = document.createElement("div");
+  box.contentEditable = "true"; box.innerHTML = html;
+  Object.assign(box.style, { position: "fixed", left: "-9999px", top: "0" });
+  document.body.appendChild(box);
+  const range = document.createRange(); range.selectNodeContents(box);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  try { document.execCommand("copy"); toast(msg); } catch { toast("Couldn't copy. Select the report and press Ctrl+C."); }
+  sel.removeAllRanges(); box.remove();
+}
+
+function loadScript(src){
+  return new Promise((res, rej) => {
+    if (window.docx) return res();
+    const s = document.createElement("script"); s.src = src; s.onload = res;
+    s.onerror = () => rej(new Error("Couldn't load the Word exporter. Check your internet connection."));
+    document.head.appendChild(s);
+  });
+}
+
+async function downloadDocx(){
+  const btn = $("rpDocx"); btn.disabled = true; btn.textContent = "Preparing…";
+  try {
+    await loadScript(DOCX_SRC);
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, VerticalAlign } = window.docx;
+    const d = rpData(), o = rpOpts(), tables = rpTables(d, o.start);
+    const FONT = "Times New Roman", SZ = 24, TW = 9360;
+    const R = (text, x = {}) => new TextRun({ text, font: FONT, size: x.size || SZ, bold: x.bold, italics: x.italics });
+    const bd = { style: BorderStyle.SINGLE, size: 8, color: "000000" };
+    const borders = { top: bd, bottom: bd, left: bd, right: bd };
+    const children = [];
+    const caption = tb => new Paragraph({ spacing: { before: 240, after: 120 }, keepNext: true, children: [R(`Table ${tb.num}. `, { bold: true }), R(tb.title)] });
+    const toTable = tb => {
+      const W = tb.widths.map(w => Math.round(TW * w / 100)); W[W.length - 1] += TW - W.reduce((a, b) => a + b, 0);
+      const c = (txt, i, x = {}) => new TableCell({ width: { size: W[i], type: WidthType.DXA }, borders, verticalAlign: VerticalAlign.CENTER,
+        margins: { top: 40, bottom: 40, left: 90, right: 90 },
+        children: [new Paragraph({ alignment: x.left ? AlignmentType.LEFT : AlignmentType.CENTER, indent: x.indent ? { left: 200 } : undefined, children: [R(String(txt), { bold: x.bold })] })] });
+      const isLeft = i => i === 0 || (tb.key === "profile" && i === 1);
+      return new Table({ width: { size: TW, type: WidthType.DXA }, columnWidths: W, rows: [
+        new TableRow({ tableHeader: true, children: tb.head.map((h, i) => c(h, i, { bold: true })) }),
+        ...tb.rows.map(r => new TableRow({ cantSplit: true, children: r.cells.map((v, i) => c(v, i, { left: isLeft(i), bold: r.bold, indent: i === 0 && r.indent })) })),
+      ] });
+    };
+    const addTable = tb => {
+      children.push(caption(tb), toTable(tb));
+      if (tb.key !== "profile") children.push(new Paragraph({ spacing: { before: 60, after: 120 }, children: [R(LEGEND, { size: 20, italics: true })] }));
+    };
+    if (o.profile) addTable(tables[0]);
+    if (o.tables) tables.slice(1).forEach(addTable);
+    const P = t => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 160, line: 360 }, children: [R(t)] });
+    if (o.findings){
+      children.push(new Paragraph({ spacing: { before: 360, after: 120 }, keepNext: true, children: [R("Findings", { bold: true })] }));
+      rpFindings(d).forEach(f => { children.push(new Paragraph({ spacing: { before: 120, after: 60 }, keepNext: true, children: [R(f.head, { italics: true })] }), P(f.text)); });
+    }
+    if (o.recs){
+      children.push(new Paragraph({ spacing: { before: 360, after: 120 }, keepNext: true, children: [R("Recommendations", { bold: true })] }));
+      rpRecommendations(d).forEach((r, i) => children.push(P(`${i + 1}. ${r}`)));
+    }
+    const doc = new Document({
+      styles: { default: { document: { run: { font: FONT, size: SZ } } } },
+      sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children }],
+    });
+    const blob = await Packer.toBlob(doc);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "PiliCheck SOP 1 Results.docx";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast("Word file downloaded. In Google Docs: File → Open → Upload.");
+  } catch(e){ toast(e.message || "Couldn't create the Word file."); }
+  finally { btn.disabled = false; btn.textContent = "Download Word file"; }
+}
+
+$("rpCopyAll").addEventListener("click", () => copyRich(rpHTML(false), rpPlain(), "Copied. In Google Docs, click where it should go and press Ctrl+V."));
+$("rpDocx").addEventListener("click", downloadDocx);
+$("rpPolish").addEventListener("click", () => {
+  const text = rpPlain();
+  showTab("assistant");
+  sendMessage(`Below are the automatically generated tables, findings and recommendations for SOP 1. Rewrite the findings as polished Chapter 4 interpretation and discussion paragraphs, and the recommendations as Chapter 5 recommendations, in formal academic English. Keep every number exactly as given and refer to the tables by their numbers.\n\n${text}`);
+});
+["rpStart", "rpProfile", "rpTablesOn", "rpFindingsOn", "rpRecsOn"].forEach(id => $(id).addEventListener("input", renderReport));
+$("rpPaper").addEventListener("click", e => {
+  const b = e.target.closest("[data-rpcopy]"); if (!b) return;
+  const d = rpData(), tb = rpTables(d, rpOpts().start).find(t => t.key === b.dataset.rpcopy);
+  const holder = document.createElement("div"); holder.innerHTML = rpHTML(false);
+  const tEl = holder.querySelector(`[data-rptable="${tb.key}"]`);
+  const html = `<p style="font-family:'Times New Roman';font-size:12pt"><b>Table ${tb.num}.</b> ${esc(tb.title)}</p>` + tEl.outerHTML;
+  copyRich(html, [`Table ${tb.num}. ${tb.title}`, tb.head.join("\t"), ...tb.rows.map(r => r.cells.join("\t"))].join("\n"), `Table ${tb.num} copied. Paste it into Google Docs.`);
 });
 
 /* ---------- auth gate ---------- */
