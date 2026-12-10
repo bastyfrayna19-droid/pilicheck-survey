@@ -1,9 +1,9 @@
 // Connection to Firebase (Firestore database + Google sign-in), shared by the survey and the results page.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut as fbSignOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=20261209-6";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=20261210-1";
 
 export { OWNER_EMAIL };
 export const configured = Boolean(firebaseConfig.apiKey) && !String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -95,3 +95,42 @@ export async function signIn() {
 }
 
 export const signOut = () => (configured ? fbSignOut(auth) : Promise.resolve());
+
+/** Fresh sign-in token, sent to the assistant's helper server so it can check admin access. */
+export async function getIdToken() {
+  return auth && auth.currentUser ? auth.currentUser.getIdToken() : null;
+}
+
+/* ---------- shared checklist (admins only, enforced by firestore.rules) ---------- */
+const stamp = by => ({ updatedBy: normEmail(by), updatedAt: new Date().toISOString() });
+
+export function watchChecklist(onItems, onError) {
+  need();
+  return onSnapshot(collection(db, "checklist"),
+    snap => onItems(snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.order - b.order)),
+    onError);
+}
+
+export async function addChecklistItem({ section, text, order }, by) {
+  need();
+  await setDoc(doc(collection(db, "checklist")), { section, text, done: false, order, ...stamp(by) });
+}
+
+export async function updateChecklistItem(id, fields, by) {
+  need();
+  await updateDoc(doc(db, "checklist", id), { ...fields, ...stamp(by) });
+}
+
+export async function deleteChecklistItem(id) {
+  need();
+  await deleteDoc(doc(db, "checklist", id));
+}
+
+/** Loads the starter checklist. Fixed ids, so two admins doing it at once creates no duplicates. */
+export async function seedChecklist(items, by) {
+  need();
+  const batch = writeBatch(db);
+  items.forEach(it => batch.set(doc(db, "checklist", it.id),
+    { section: it.section, text: it.text, done: !!it.done, order: it.order, ...stamp(by) }));
+  await batch.commit();
+}

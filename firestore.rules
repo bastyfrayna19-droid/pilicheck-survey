@@ -103,6 +103,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Shared research checklist on results.html (admins only).
+    match /checklist/{item} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['section', 'text', 'done', 'order', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['section', 'text', 'done', 'order', 'updatedBy', 'updatedAt'])
+        && request.resource.data.section is string && request.resource.data.section.size() <= 120
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 600
+        && request.resource.data.done is bool
+        && request.resource.data.order is number
+        && request.resource.data.updatedBy == myEmail()
+        && request.resource.data.updatedAt is string;
+    }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

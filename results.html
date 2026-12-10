@@ -332,6 +332,98 @@
   .badge-you{font-size:11px; font-weight:600; padding:3px 9px; border-radius:980px; background:var(--field); color:var(--muted)}
   @media (max-width:760px){ .access{grid-template-columns:minmax(0,1fr)} .add-row{flex-direction:column} }
 
+  /* ---- dashboard tabs ---- */
+  .seg{display:inline-flex; gap:2px; padding:3px; background:var(--field); border-radius:980px; margin:0 0 8px; max-width:100%; overflow-x:auto; scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{font:inherit; font-size:14px; font-weight:500; border:0; background:transparent; color:var(--muted); padding:8px 18px; border-radius:980px; cursor:pointer; white-space:nowrap; transition:background .2s,color .2s,box-shadow .2s}
+  .seg button:hover{color:var(--text)}
+  .seg button[aria-selected="true"]{background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg-wrap{padding-bottom:12px}
+  .panel-head{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin:28px 0 18px}
+  .panel-head h2{font-size:clamp(30px,5vw,40px); font-weight:700; letter-spacing:-.03em; margin:0; line-height:1.1}
+  .panel-head p{margin:6px 0 0}
+  .setup{background:var(--card); border-radius:var(--radius); padding:28px; text-align:left}
+  .setup h3{margin:0 0 6px; font-size:21px}
+  .setup p{color:var(--muted); margin:0 0 10px}
+  .setup ol{color:var(--muted); margin:8px 0 0; padding-left:20px; line-height:1.6}
+
+  /* ---- assistant ---- */
+  .chat{display:flex; flex-direction:column; gap:14px; min-height:220px}
+  .msg{max-width:100%}
+  .msg.user{align-self:flex-end; max-width:min(78%,640px); background:var(--blue); color:#fff; padding:11px 16px; border-radius:20px 20px 6px 20px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px}
+  .msg.ai{align-self:stretch; background:var(--card); border-radius:20px 20px 20px 6px; padding:18px 22px}
+  .msg.ai .who-ai{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px}
+  .msg.ai .who-ai i{width:18px; height:18px; border-radius:6px; background:linear-gradient(135deg,#1f9d55,#7bbf3a); display:inline-block}
+  .msg.err{align-self:stretch; background:rgba(255,59,48,.10); color:var(--red); border-radius:14px; padding:12px 16px; font-size:15px}
+  .md{font-size:16px; line-height:1.55; overflow-wrap:anywhere}
+  .md > :first-child{margin-top:0} .md > :last-child{margin-bottom:0}
+  .md h1,.md h2,.md h3{font-size:18px; margin:18px 0 6px; letter-spacing:-.01em}
+  .md p{margin:0 0 10px} .md ul,.md ol{margin:0 0 10px; padding-left:22px} .md li{margin:3px 0}
+  .md table{border-collapse:collapse; margin:10px 0; font-size:14px; display:block; overflow-x:auto; max-width:100%}
+  .md th,.md td{border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top}
+  .md th{background:var(--field)}
+  .md code{background:var(--field); padding:1px 5px; border-radius:5px; font-size:.92em}
+  .md pre{background:var(--field); padding:12px; border-radius:10px; overflow-x:auto}
+  .md blockquote{margin:0 0 10px; padding:2px 0 2px 12px; border-left:3px solid var(--line); color:var(--muted)}
+  .msg-tools{display:flex; gap:14px; margin-top:12px}
+  .typing{display:inline-flex; gap:4px; padding:4px 0}
+  .typing b{width:7px; height:7px; border-radius:50%; background:var(--faint); animation:blink 1.2s infinite}
+  .typing b:nth-child(2){animation-delay:.2s} .typing b:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25} 40%{opacity:1}}
+  .starters{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 4px}
+  .starters button{font:inherit; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--text); padding:9px 14px; border-radius:980px; cursor:pointer; text-align:left}
+  .starters button:hover{border-color:var(--blue); color:var(--blue)}
+  .asst-empty{text-align:center; padding:28px 0 8px}
+  .asst-empty h3{font-size:28px; letter-spacing:-.02em; margin:0}
+  .asst-empty p{color:var(--muted); margin:8px auto 18px; max-width:520px}
+  .asst-empty .starters{justify-content:center}
+  .composer{position:sticky; bottom:12px; display:flex; gap:8px; align-items:flex-end; margin-top:18px; background:var(--card); border:1px solid var(--line);
+    border-radius:24px; padding:8px 8px 8px 16px; box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  .composer textarea{flex:1; margin:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; padding:8px 0 !important;
+    min-height:24px; max-height:180px; resize:none; font-size:16px; line-height:1.4}
+  .composer .btn{flex:none}
+  .knows{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .knows span{font-size:12px; color:var(--muted); background:var(--card); border:1px solid var(--line); padding:4px 10px; border-radius:980px}
+  .fine{font-size:12px; color:var(--faint); margin:10px 2px 0}
+
+  /* ---- checklist ---- */
+  .ck-progress{display:flex; align-items:center; gap:12px; margin:0 0 16px}
+  .ck-progress .bar{flex:1; height:8px; border-radius:8px; background:var(--field); overflow:hidden}
+  .ck-progress .bar i{display:block; height:100%; background:var(--green); border-radius:8px; transition:width .4s}
+  .ck-progress span{font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .ck-sec{background:var(--card); border-radius:var(--radius); padding:8px 22px 12px; margin-bottom:12px; text-align:left}
+  #pChecklist,#pPaper,#pAssistant{text-align:left}
+  .ck-sec h3{display:flex; justify-content:space-between; gap:12px; margin:12px 0 4px; font-size:17px}
+  .ck-sec h3 span{font-size:13px; color:var(--muted); font-weight:500; white-space:nowrap}
+  .ck-item{display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-top:1px solid var(--line)}
+  .ck-sec h3 + .ck-item{border-top:0}
+  .ck-item input[type=checkbox]{width:20px; height:20px; margin:2px 0 0; accent-color:var(--green); flex:none; cursor:pointer}
+  .ck-item .tx{flex:1; font-size:15px; line-height:1.45; overflow-wrap:anywhere}
+  .ck-item.is-done .tx{color:var(--faint)}
+  .ck-item.is-done .tx .t{text-decoration:line-through}
+  .ck-item .by{display:block; font-size:11px; color:var(--faint); margin-top:2px; text-decoration:none}
+  .ck-item .acts{display:flex; gap:10px; flex:none; opacity:.55; transition:opacity .2s}
+  .ck-item:hover .acts,.ck-item:focus-within .acts{opacity:1}
+  .ck-item input[type=text]{margin:0 !important; padding:8px 10px !important; font-size:15px !important}
+  .ck-add{display:grid; grid-template-columns:minmax(0,220px) minmax(0,1fr) auto; gap:8px; align-items:center}
+  .ck-add select,.ck-add input{margin:0 !important; font:inherit; font-size:15px; color:var(--text); background:var(--field); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0}
+  .hide-done .ck-item.is-done{display:none}
+
+  /* ---- paper comments ---- */
+  .pc{background:var(--card); border-radius:var(--radius); padding:20px 22px; margin-bottom:12px}
+  .pc .top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px}
+  .pc .lbl{font-size:12px; font-weight:700; background:#fbbc04; color:#3c2a00; padding:2px 9px; border-radius:980px}
+  .pc blockquote{margin:0 0 10px; padding:6px 12px; border-left:3px solid #fbbc04; background:rgba(251,188,4,.10); border-radius:0 10px 10px 0; font-size:14px; color:var(--muted)}
+  .pc .ct{font-size:16px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere}
+
+  @media (max-width:760px){
+    .msg.user{max-width:88%}
+    .msg.ai{padding:16px}
+    .ck-add{grid-template-columns:minmax(0,1fr)}
+    .ck-sec{padding:6px 16px 10px}
+    .ck-item .acts{opacity:1}
+  }
+
   .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:980px; font-size:14px; z-index:20; opacity:0; transition:opacity .25s; pointer-events:none}
   .toast.show{opacity:1}
 
@@ -408,26 +500,90 @@
       </div>
     </div>
 
+    <div class="seg-wrap">
+      <div class="seg" role="tablist" aria-label="Dashboard sections">
+        <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
+        <button role="tab" data-tab="checklist" aria-selected="false">Checklist</button>
+        <button role="tab" data-tab="paper" aria-selected="false">Paper comments</button>
+      </div>
+    </div>
+
+    <div id="pOverview" role="tabpanel">
     <div id="dashBody"></div>
     <div id="adminBody"></div>
+    </div>
+
+    <!-- Assistant -->
+    <div id="pAssistant" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" style="margin:0 0 4px">Powered by Google Gemini</p>
+          <h2>Assistant.</h2>
+          <div class="knows" id="knows"></div>
+        </div>
+        <div class="tools"><button class="btn sm light" id="newChat" type="button">New chat</button></div>
+      </div>
+      <div id="asstSetup" hidden></div>
+      <div id="asstMain">
+        <div class="chat" id="chatLog"></div>
+        <form class="composer" id="composer" novalidate>
+          <textarea id="ask" rows="1" placeholder="Ask about your results, your paper or the comments…" aria-label="Message the assistant"></textarea>
+          <button class="btn" id="sendBtn" type="submit">Send</button>
+        </form>
+        <p class="fine">The assistant reads your survey results (without respondents' names), your research paper and its comments. It runs on Gemini's free tier, where Google may use what is sent to improve its products. Check its answers before putting them in your paper.</p>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div id="pChecklist" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" style="margin:0 0 4px">Shared with every admin</p>
+          <h2>Checklist.</h2>
+        </div>
+        <div class="tools"><button class="btn sm light" id="ckHideDone" type="button" aria-pressed="false">Hide done</button></div>
+      </div>
+      <div id="ckBody"><p class="muted">Loading…</p></div>
+    </div>
+
+    <!-- Paper comments -->
+    <div id="pPaper" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" style="margin:0 0 4px">From your Google Doc</p>
+          <h2>Paper comments.</h2>
+          <p class="muted" id="paperMeta"></p>
+        </div>
+        <div class="tools">
+          <a class="btn sm light" id="openPaper" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open paper ↗</a>
+          <button class="btn sm light" id="paperRefresh" type="button">Refresh</button>
+        </div>
+      </div>
+      <div id="paperBody"><p class="muted">Loading…</p></div>
+    </div>
   </section>
 
 </main>
 
 <footer style="max-width:1080px">
-  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261209-6</div>
+  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261210-1</div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="questions.js?v=20261209-6"></script>
-<script src="suggestions.js?v=20261209-6"></script>
+<script src="questions.js?v=20261210-1"></script>
+<script src="suggestions.js?v=20261210-1"></script>
+<script src="checklist-seed.js?v=20261210-1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
   setTimeout(() => { const v = document.getElementById("vLoading");
     if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
 </script>
 <script type="module">
-import * as db from "./db.js?v=20261209-6";
+import * as db from "./db.js?v=20261210-1";
+import { DASHBOARD } from "./dashboard-config.js?v=20261210-1";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -751,6 +907,361 @@ $("signInBtn").addEventListener("click", async () => {
 $("switchBtn").addEventListener("click", async () => { await db.signOut(); try { await db.signIn(); } catch {} });
 $("signOutBtn").addEventListener("click", () => db.signOut());
 
+
+/* =====================================================================
+   Dashboard tabs: Overview · Assistant · Checklist · Paper comments
+   ===================================================================== */
+const TABS = ["overview", "assistant", "checklist", "paper"];
+const PANELS = { overview: "pOverview", assistant: "pAssistant", checklist: "pChecklist", paper: "pPaper" };
+let currentTab = "overview";
+const workerOn = () => Boolean(DASHBOARD.workerUrl);
+$("openPaper").href = DASHBOARD.paperUrl;
+
+function showTab(name, { push = true } = {}){
+  if (!TABS.includes(name)) name = "overview";
+  currentTab = name;
+  document.querySelectorAll(".seg [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  Object.entries(PANELS).forEach(([k, id]) => $(id).hidden = k !== name);
+  document.querySelector(".dash-head .tools").style.display = name === "overview" ? "" : "none";
+  if (push){ try { history.replaceState(null, "", name === "overview" ? location.pathname : "#" + name); } catch {} }
+  if (name === "assistant") openAssistant();
+  if (name === "paper") loadPaper();
+}
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1), { push: false }));
+
+function setupCard(what){
+  return `<div class="setup"><h3>Connect the assistant to turn on ${what}.</h3>
+    <p>The helper server isn't set up yet. It keeps the Gemini key hidden, checks that only admins use it, and reads your Google Doc.</p>
+    <ol><li>Follow <b>README → AI Assistant setup</b> in your GitHub repo (about 10 minutes, free).</li>
+    <li>Put the worker's address in <b>dashboard-config.js</b> as <code>workerUrl</code>, or send it to Claude to do it for you.</li></ol></div>`;
+}
+
+async function callWorker(path, body, signal){
+  const token = await db.getIdToken();
+  const res = await fetch(DASHBOARD.workerUrl.replace(/\/+$/, "") + path, {
+    method: "POST", signal,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ docId: DASHBOARD.paperDocId, ...body }),
+  });
+  if (!res.ok){
+    const j = await res.json().catch(() => ({}));
+    const e = new Error(j.error || `The helper server answered ${res.status}.`); e.status = res.status; throw e;
+  }
+  return res;
+}
+
+/* ---------- the paper (Google Doc) ---------- */
+let paper = null, paperErr = "", paperLoading = null;
+function fetchPaper(refresh = false){
+  if (!workerOn()) return Promise.resolve(null);
+  if (paperLoading && !refresh) return paperLoading;
+  paperLoading = (async () => {
+    try { paper = await (await callWorker("/doc", { refresh })).json(); paperErr = ""; }
+    catch(e){ paper = null; paperErr = e.message; }
+    renderKnows();
+    return paper;
+  })();
+  return paperLoading;
+}
+
+async function loadPaper(refresh = false){
+  if (!workerOn()){ $("paperBody").innerHTML = setupCard("Paper comments"); $("paperMeta").textContent = ""; return; }
+  if (refresh || !paper){ $("paperBody").innerHTML = `<p class="muted">Reading your Google Doc…</p>`; await fetchPaper(refresh); }
+  renderPaper();
+}
+$("paperRefresh").addEventListener("click", () => loadPaper(true));
+
+function renderPaper(){
+  if (paperErr || !paper){ $("paperBody").innerHTML = `<div class="empty"><h3>Couldn't read the paper.</h3><p>${esc(paperErr || "Unknown error.")}</p></div>`; return; }
+  const when = new Date(paper.fetchedAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+  $("paperMeta").textContent = `${paper.title} · ${paper.comments.length} open comment${paper.comments.length === 1 ? "" : "s"} · read ${when}`;
+  if (!paper.comments.length){
+    $("paperBody").innerHTML = `<div class="empty"><h3>No open comments.</h3><p>Comments added in the Google Doc show here. Resolved comments are not included. Click Refresh after new comments are added.</p></div>`;
+    return;
+  }
+  $("paperBody").innerHTML = `<input type="text" class="search" id="pcSearch" placeholder="Search comments…" aria-label="Search comments" style="margin:0 0 14px !important">
+    <div id="pcList">${paper.comments.map((c, i) => `<div class="pc" data-i="${i}" data-s="${esc((c.quote + " " + c.text).toLowerCase())}">
+      <div class="top"><span class="lbl">Comment ${esc(c.label)}</span><button class="btn sm light" type="button" data-askc="${i}">Ask the assistant</button></div>
+      ${c.quote ? `<blockquote>On: “${esc(c.quote)}”</blockquote>` : ""}
+      <div class="ct">${esc(c.text)}</div></div>`).join("")}</div>`;
+}
+$("paperBody").addEventListener("input", e => {
+  if (e.target.id !== "pcSearch") return;
+  const t = e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#pcList .pc").forEach(d => d.hidden = Boolean(t) && !d.dataset.s.includes(t));
+});
+$("paperBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-askc]"); if (!b || !paper) return;
+  const c = paper.comments[Number(b.dataset.askc)];
+  showTab("assistant");
+  sendMessage(`Help us address comment ${c.label} on our paper.\n\nThe comment is on: "${c.quote}"\nComment: ${c.text}\n\nExplain what the commenter is asking for, then draft a revised version of that part of the paper.`);
+});
+
+/* ---------- assistant ---------- */
+const CKEY = "pilicheck_chat_v1";
+let chat = [];
+try { chat = JSON.parse(sessionStorage.getItem(CKEY)) || []; } catch { chat = []; }
+const saveChat = () => { try { sessionStorage.setItem(CKEY, JSON.stringify(chat.slice(-40))); } catch {} };
+let streaming = null;
+const STARTERS = [
+  "Interpret the User Interface results for Chapter 4.",
+  "Interpret the User Experience results for Chapter 4.",
+  "Draft the Chapter 4 discussion for SOP 1.",
+  "Summarize the comments on our paper and how to address each one.",
+  "What's left on our checklist? Put it in order of priority.",
+  "Write recommendations based on the lowest-rated items.",
+];
+
+function renderMD(text){
+  if (window.marked && window.DOMPurify){
+    try { return DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: false })); } catch {}
+  }
+  return esc(text).replace(/\n/g, "<br>");
+}
+
+function renderKnows(){
+  const n = rows.length, done = ckItems.filter(i => i.done).length;
+  const bits = [`${n} survey response${n === 1 ? "" : "s"}`];
+  if (!workerOn()) bits.push("paper: not connected");
+  else if (paper) bits.push(`paper: ${paper.title}`, `${paper.comments.length} paper comment${paper.comments.length === 1 ? "" : "s"}`);
+  else if (paperErr) bits.push("paper: couldn't load");
+  else bits.push("paper: loading…");
+  if (ckItems.length) bits.push(`checklist: ${done} of ${ckItems.length} done`);
+  $("knows").innerHTML = bits.map(b => `<span>${esc(b)}</span>`).join("");
+}
+
+function renderChat(){
+  const log = $("chatLog");
+  if (!chat.length){
+    log.innerHTML = `<div class="asst-empty"><h3>Ask about your research.</h3>
+      <p>It has your survey results, your research paper and its comments, and your checklist. Try one of these:</p>
+      <div class="starters">${STARTERS.map(s => `<button type="button" data-starter="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
+    return;
+  }
+  log.innerHTML = chat.map((m, i) => m.role === "user"
+    ? `<div class="msg user">${esc(m.text)}</div>`
+    : m.error
+      ? `<div class="msg err">${esc(m.text)}</div>`
+      : `<div class="msg ai" data-i="${i}"><div class="who-ai"><i></i>Assistant${m.model ? ` · ${esc(m.model)}` : ""}</div>
+          <div class="md">${m.text ? renderMD(m.text) : `<span class="typing"><b></b><b></b><b></b></span>`}</div>
+          ${m.text && !m.pending ? `<div class="msg-tools"><button class="link-btn" type="button" data-copym="${i}">Copy</button></div>` : ""}</div>`).join("");
+}
+
+function openAssistant(){
+  const on = workerOn();
+  $("asstSetup").hidden = on; $("asstMain").hidden = !on; $("newChat").hidden = !on;
+  if (!on){ $("asstSetup").innerHTML = setupCard("the Assistant"); renderKnows(); return; }
+  renderKnows(); renderChat();
+  if (!paper && !paperErr) fetchPaper();
+}
+
+/** What the assistant knows about the survey: computed by this page, no respondent names. */
+function buildContext(){
+  const n = rows.length, L = [];
+  L.push(`IT professionals' evaluation of PiliCheck's user interface and user experience (SOP 1). Responses: ${n}.`);
+  if (n){
+    if (!window.__tsv || !window.__findings) render();
+    const means = codes => avg(codes.map(c => itemStats(c).wm).filter(Boolean));
+    const uiC = UI_GROUPS.flatMap(g => g.items.map(i => i[0])), uxC = UX_GROUPS.flatMap(g => g.items.map(i => i[0]));
+    const ui = means(uiC), ux = means(uxC), all = means([...uiC, ...uxC]);
+    L.push(`Overall weighted means: User Interface ${f2(ui)} (${interpret(ui)[0]}); User Experience ${f2(ux)} (${interpret(ux)[0]}); all 22 items ${f2(all)} (${interpret(all)[0]}).`);
+    L.push("", "Part II · User Interface table (tab-separated; SA=5, A=4, N=3, D=2, SD=1):", window.__tsv.ui);
+    L.push("", "Part III · User Experience table (tab-separated):", window.__tsv.ux);
+    L.push("", "Per-item rating counts and the dashboard's suggestion for each:", window.__findings.ui, "", window.__findings.ux);
+    L.push("", "Respondent profile (frequency and percentage):");
+    PROFILE.filter(f => f.type === "chips" && f.name !== "tried").forEach(f => {
+      const counts = new Map(f.options.map(o => [o, 0]));
+      rows.forEach(r => { const v = r[f.name] || "No answer"; counts.set(v, (counts.get(v) || 0) + 1); });
+      L.push(`- ${f.label}: ` + [...counts].filter(([, c]) => c).map(([o, c]) => `${o} ${c} (${Math.round(c / n * 100)}%)`).join("; "));
+    });
+    const said = [...rows].reverse().map((r, i) => ({ r, i: i + 1 })).filter(({ r }) => (r.ui_comments || r.ux_comments || "").trim());
+    L.push("", said.length ? "Open-ended comments from respondents:" : "Open-ended comments from respondents: none.");
+    said.forEach(({ r, i }) => {
+      if ((r.ui_comments || "").trim()) L.push(`- Respondent ${i} (${r.role}, ${r.it_experience}) on the UI: ${r.ui_comments}`);
+      if ((r.ux_comments || "").trim()) L.push(`- Respondent ${i} (${r.role}, ${r.it_experience}) on the UX: ${r.ux_comments}`);
+    });
+  } else {
+    L.push("No survey responses yet.");
+  }
+  if (ckItems.length){
+    L.push("", `Team checklist (${ckItems.filter(i => i.done).length} of ${ckItems.length} done):`);
+    let sec = "";
+    ckItems.forEach(it => { if (it.section !== sec){ sec = it.section; L.push(`## ${sec}`); } L.push(`[${it.done ? "x" : " "}] ${it.text}`); });
+  }
+  return L.join("\n");
+}
+
+async function sendMessage(text){
+  text = String(text || "").trim();
+  if (!text || streaming || !workerOn()) return;
+  chat.push({ role: "user", text });
+  const ai = { role: "model", text: "", pending: true };
+  chat.push(ai);
+  renderChat(); scrollChat();
+  $("ask").value = ""; autoGrow();
+  const ctrl = new AbortController(); streaming = ctrl;
+  $("sendBtn").textContent = "Stop";
+  let raf = 0;
+  const paint = () => { raf = 0; const el = document.querySelector(`#chatLog .msg.ai[data-i="${chat.indexOf(ai)}"] .md`); if (el) el.innerHTML = renderMD(ai.text); scrollChat(true); };
+  try {
+    const history = chat.filter(m => !m.error && !m.pending).map(m => ({ role: m.role, text: m.text }));
+    const res = await callWorker("/chat", { messages: history, context: buildContext() }, ctrl.signal);
+    ai.model = res.headers.get("X-Model") || "";
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;){
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0){
+        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+        if (!line.startsWith("data:")) continue;
+        try {
+          const j = JSON.parse(line.slice(5));
+          const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
+          if (t){ ai.text += t; if (!raf) raf = requestAnimationFrame(paint); }
+          if (j.error) throw new Error(j.error.message || "Gemini error");
+        } catch(err){ if (err.message && !/JSON/.test(err.message)) throw err; }
+      }
+    }
+    if (!ai.text) throw new Error("The assistant returned an empty answer. Try asking again.");
+  } catch(e){
+    if (e.name === "AbortError"){ if (!ai.text) chat.splice(chat.indexOf(ai), 1); }
+    else {
+      if (!ai.text) chat.splice(chat.indexOf(ai), 1);
+      chat.push({ role: "model", error: true, text: e.status === 403 ? "Only PiliCheck admins can use the assistant. Try signing out and in again." : e.message });
+    }
+  } finally {
+    ai.pending = false; streaming = null;
+    $("sendBtn").textContent = "Send";
+    saveChat(); renderChat(); scrollChat(true);
+  }
+}
+
+function scrollChat(soft){
+  const c = $("composer"), r = c.getBoundingClientRect();
+  if (!soft || r.top > innerHeight - 40) c.scrollIntoView({ block: "end", behavior: soft ? "auto" : "smooth" });
+}
+function autoGrow(){ const t = $("ask"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
+$("ask").addEventListener("input", autoGrow);
+$("ask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); $("composer").requestSubmit(); } });
+$("composer").addEventListener("submit", e => { e.preventDefault(); if (streaming) streaming.abort(); else sendMessage($("ask").value); });
+$("chatLog").addEventListener("click", e => {
+  const s = e.target.closest("[data-starter]"); if (s) return sendMessage(s.dataset.starter);
+  const c = e.target.closest("[data-copym]"); if (c) copyText(chat[Number(c.dataset.copym)].text, "Answer copied.");
+});
+$("newChat").addEventListener("click", () => { if (streaming) streaming.abort(); chat = []; saveChat(); renderChat(); $("ask").focus(); });
+
+/* ---------- shared checklist ---------- */
+let ckItems = [], ckState = "loading", ckErr = "", ckStarted = false, ckEditing = null;
+
+function startChecklist(){
+  if (ckStarted) return; ckStarted = true;
+  try {
+    db.watchChecklist(items => { ckItems = items; ckState = "ready"; renderChecklist(); renderKnows(); },
+      err => { ckState = "error"; ckErr = err.code === "permission-denied"
+        ? "The database refused the checklist. Publish the latest firestore.rules in Firebase (Firestore → Rules → Publish) to turn it on."
+        : err.message; renderChecklist(); });
+  } catch(e){ ckState = "error"; ckErr = e.message; renderChecklist(); }
+}
+
+function renderChecklist(){
+  const body = $("ckBody");
+  if (ckEditing && body.contains(document.activeElement) && document.activeElement.dataset.edit) return; // don't wipe an edit in progress
+  if (ckState === "loading"){ body.innerHTML = `<p class="muted">Loading…</p>`; return; }
+  if (ckState === "error"){ body.innerHTML = `<div class="empty"><h3>Checklist unavailable.</h3><p>${esc(ckErr)}</p></div>`; return; }
+  if (!ckItems.length){
+    body.innerHTML = `<div class="empty"><h3>No checklist yet.</h3>
+      <p>Load the PiliCheck research paper checklist (${CHECKLIST_SEED.length} items in ${new Set(CHECKLIST_SEED.map(i => i.section)).size} sections) to share with every admin.</p>
+      <p style="margin-top:16px"><button class="btn" type="button" id="ckSeed">Load starter checklist</button></p></div>`;
+    return;
+  }
+  const done = ckItems.filter(i => i.done).length, pct = Math.round(done / ckItems.length * 100);
+  const sections = [...new Set(ckItems.map(i => i.section))];
+  const byWho = it => (it.updatedBy || "").split("@")[0];
+  body.innerHTML = `<div class="ck-progress"><div class="bar"><i style="width:${pct}%"></i></div><span>${done} of ${ckItems.length} done · ${pct}%</span></div>
+    ${sections.map(sec => {
+      const its = ckItems.filter(i => i.section === sec), d = its.filter(i => i.done).length;
+      return `<div class="ck-sec"><h3>${esc(sec)} <span>${d}/${its.length}</span></h3>
+        ${its.map(it => `<div class="ck-item${it.done ? " is-done" : ""}" data-id="${esc(it.id)}">
+          <input type="checkbox" ${it.done ? "checked" : ""} aria-label="Done: ${esc(it.text)}">
+          ${ckEditing === it.id
+            ? `<div class="tx"><input type="text" data-edit="1" value="${esc(it.text)}" maxlength="600" aria-label="Edit item"></div>
+               <div class="acts" style="opacity:1"><button class="link-btn" type="button" data-ck="save">Save</button><button class="link-btn" type="button" data-ck="cancel">Cancel</button></div>`
+            : `<div class="tx"><span class="t">${esc(it.text)}</span>${it.done && it.updatedBy ? `<span class="by">Ticked by ${esc(byWho(it))}</span>` : ""}</div>
+               <div class="acts"><button class="link-btn" type="button" data-ck="edit">Edit</button>
+                 <button class="link-btn" type="button" data-ck="del" style="color:var(--red)">Delete</button>
+                 <button class="link-btn" type="button" data-ck="delyes" style="color:var(--red)" hidden>Delete?</button></div>`}
+        </div>`).join("")}</div>`;
+    }).join("")}
+    <div class="acard" style="margin-top:12px"><h3 style="margin:0 0 10px;font-size:17px">Add an item</h3>
+      <form class="ck-add" id="ckAdd" novalidate>
+        <select id="ckSec" aria-label="Section">${sections.map(s => `<option>${esc(s)}</option>`).join("")}<option value="__new">New section…</option></select>
+        <input type="text" id="ckText" maxlength="600" placeholder="What needs to be done?" aria-label="New item">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <input type="text" id="ckNewSec" maxlength="120" placeholder="New section name" aria-label="New section name" hidden style="margin-top:8px !important">
+    </div>`;
+  if (ckEditing){ const inp = body.querySelector("[data-edit]"); if (inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+}
+
+async function ckDo(fn, okMsg){
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch(e){ toast(e.code === "permission-denied" ? "Refused by the database. Publish the latest firestore.rules." : "Couldn't save: " + e.message); }
+}
+
+$("ckBody").addEventListener("change", e => {
+  if (e.target.id === "ckSec"){ $("ckNewSec").hidden = e.target.value !== "__new"; if (e.target.value === "__new") $("ckNewSec").focus(); return; }
+  if (e.target.type !== "checkbox") return;
+  const id = e.target.closest(".ck-item").dataset.id;
+  ckDo(() => db.updateChecklistItem(id, { done: e.target.checked }, me.email));
+});
+$("ckBody").addEventListener("click", async e => {
+  if (e.target.id === "ckSeed"){ e.target.disabled = true; return ckDo(() => db.seedChecklist(CHECKLIST_SEED, me.email), "Checklist loaded."); }
+  const b = e.target.closest("[data-ck]"); if (!b) return;
+  const row = b.closest(".ck-item"), id = row.dataset.id, act = b.dataset.ck;
+  if (act === "edit"){ ckEditing = id; renderChecklist(); }
+  if (act === "cancel"){ ckEditing = null; renderChecklist(); }
+  if (act === "save") saveEdit(row);
+  if (act === "del"){ b.hidden = true; row.querySelector('[data-ck="delyes"]').hidden = false; }
+  if (act === "delyes") ckDo(() => db.deleteChecklistItem(id), "Item deleted.");
+});
+function saveEdit(row){
+  const val = row.querySelector("[data-edit]").value.trim(), id = row.dataset.id;
+  ckEditing = null;
+  if (!val){ renderChecklist(); return toast("An item can't be empty."); }
+  const it = ckItems.find(i => i.id === id);
+  if (it && it.text === val) return renderChecklist();
+  if (it) it.text = val;
+  renderChecklist();
+  ckDo(() => db.updateChecklistItem(id, { text: val }, me.email));
+}
+$("ckBody").addEventListener("keydown", e => {
+  if (!e.target.dataset.edit) return;
+  if (e.key === "Enter"){ e.preventDefault(); saveEdit(e.target.closest(".ck-item")); }
+  if (e.key === "Escape"){ ckEditing = null; renderChecklist(); }
+});
+$("ckBody").addEventListener("submit", e => {
+  if (e.target.id !== "ckAdd") return;
+  e.preventDefault();
+  const text = $("ckText").value.trim();
+  let section = $("ckSec").value;
+  if (section === "__new") section = $("ckNewSec").value.trim();
+  if (!section) return toast("Enter a section name.");
+  if (!text) return toast("Type the item first.");
+  const inSec = ckItems.filter(i => i.section === section);
+  const order = inSec.length ? Math.max(...inSec.map(i => i.order)) + 1 : (ckItems.length ? Math.max(...ckItems.map(i => i.order)) + 1000 : 1000);
+  ckDo(() => db.addChecklistItem({ section, text, order }, me.email), "Item added.");
+});
+$("ckHideDone").addEventListener("click", e => {
+  const on = !$("ckBody").classList.contains("hide-done");
+  $("ckBody").classList.toggle("hide-done", on);
+  e.target.setAttribute("aria-pressed", String(on));
+  e.target.textContent = on ? "Show done" : "Hide done";
+});
+
 /* ---------- auth gate ---------- */
 if (!db.configured) showView("vSetup");
 db.watchUser(async u => {
@@ -767,6 +1278,8 @@ db.watchUser(async u => {
   showView("vDash");
   load();
   loadAdmins();
+  startChecklist();
+  showTab(location.hash.slice(1), { push: false });
 });
 </script>
 </body>

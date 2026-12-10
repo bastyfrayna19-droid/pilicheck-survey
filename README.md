@@ -37,6 +37,14 @@ These config values are not secret. It's normal for them to be in public code, b
 
 ## What the results page gives you
 
+The results page has four tabs: **Overview** (everything below), **Assistant**, **Checklist** and **Paper comments**.
+
+- **Assistant:** an AI chatbot (Google Gemini, free tier) that knows your survey results, your research paper and its comments, and your checklist. Ask it to interpret results, draft Chapter 4 or 5, or help address a comment. Respondents' names are never sent to it. Needs the one-time setup in **AI Assistant setup** below.
+- **Checklist:** the research paper checklist, shared by every admin. Tick, edit, add or delete items; everyone sees changes live. Click **Load starter checklist** the first time.
+- **Paper comments:** the open comments on your Google Doc, each with the passage it is on and an **Ask the assistant** button. Needs the AI Assistant setup.
+
+**Overview:**
+
 - **Summary:** number of respondents, plus the overall UI, UX and combined weighted means with their interpretation.
 - **Part II and Part III tables:** frequency of each rating (SA, A, N, D, SD), weighted mean and interpretation for every item, every indicator and the whole part. **Copy table** copies it in a format you can paste into Word or Excel for Chapter 4.
 - **Question by question:** for every item, a chart of how many people chose each rating from 1 to 5, its weighted mean, and **what this suggests**: a recommendation that changes with the rating (Strength, Minor improvement, or Needs improvement). **Copy findings** copies them as text for your paper. Edit the wording in `suggestions.js`.
@@ -58,6 +66,9 @@ These config values are not secret. It's normal for them to be in public code, b
 | `db.js` | Connection to Firebase (database and Google sign-in) |
 | `firebase-config.js` | Your Firebase project settings and the owner email |
 | `firestore.rules` | Database security rules. Paste into the Firebase console. |
+| `dashboard-config.js` | The assistant's helper-server address and your Google Doc's ID |
+| `checklist-seed.js` | The starter checklist loaded into the Checklist tab |
+| `worker/worker.js` | The assistant's helper server. Paste into a Cloudflare Worker (see below). |
 
 If you add or remove questions, also update the field list in `firestore.rules` and publish it again, or new responses will be rejected.
 
@@ -124,3 +135,38 @@ Weighted mean for each item, indicator and part:
 The results page computes all of these automatically. An indicator mean is the average of its item means; a part mean is the average of all its item means.
 
 **Before the real survey:** have your research adviser check the questions (content validation), and if your school requires it, pilot the survey with a few IT professionals and compute Cronbach's alpha for reliability.
+
+
+---
+
+## AI Assistant setup (one time, about 10 minutes, free)
+
+The Assistant and Paper comments tabs use a small **helper server** (a free Cloudflare Worker). It keeps the Gemini key hidden, lets only admins use the AI, and reads your Google Doc.
+
+**1. Get a free Gemini API key**
+1. Go to https://aistudio.google.com/apikey and sign in with Google.
+2. Click **Create API key** and copy it. Don't post it anywhere public.
+
+On the free tier, Google may use what you send to improve its products. The assistant sends your survey results without respondents' names, plus your paper's text and comments.
+
+**2. Create the helper server**
+1. Go to https://dash.cloudflare.com and sign up (free).
+2. Open **Workers & Pages → Create → Create Worker**. Name it `pilicheck-assistant` and click **Deploy**.
+3. Click **Edit code**. Delete everything, paste the whole `worker/worker.js` file, and click **Deploy**.
+4. Go to the worker's **Settings → Variables and Secrets → Add**. Choose type **Secret**, name `GEMINI_API_KEY`, paste your key, and click **Deploy**.
+5. Copy the worker's address, e.g. `https://pilicheck-assistant.yourname.workers.dev`. Opening it should show `"ok":true` and `"gemini_key_set":true`.
+
+**3. Connect it to the dashboard**
+Put the address in `dashboard-config.js` as `workerUrl`, or send it to Claude to do it.
+
+**4. Make sure the paper can be read**
+In Google Docs, click **Share → General access → Anyone with the link (Viewer)**. To use a different doc, change `paperDocId` and `paperUrl` in `dashboard-config.js`.
+
+**5. Publish the latest security rules**
+Paste the whole `firestore.rules` into **Firebase → Firestore → Rules** and click **Publish**. This turns on the shared checklist.
+
+**If something goes wrong**
+- *"The free Gemini limit was reached"*: wait a minute. The free tier allows a limited number of questions per minute and per day.
+- *"No Gemini model was available"*: in the worker's settings, add a Text variable `MODEL` with a current model name, e.g. `gemini-2.5-flash`.
+- *"Couldn't open the paper"*: check the doc's sharing (step 4).
+- *"Only PiliCheck admins can use the assistant"*: sign in with an admin account; the owner can add admins in the Overview tab.
