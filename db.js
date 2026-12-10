@@ -3,7 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut as fbSignOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=20261210-2";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=20261210-3";
 
 export { OWNER_EMAIL };
 export const configured = Boolean(firebaseConfig.apiKey) && !String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -124,6 +124,17 @@ export async function updateChecklistItem(id, fields, by) {
 export async function deleteChecklistItem(id) {
   need();
   await deleteDoc(doc(db, "checklist", id));
+}
+
+/* ---------- which Google Doc is the paper (admins only) ---------- */
+export function watchPaperSetting(onValue, onError) {
+  need();
+  return onSnapshot(doc(db, "settings", "paper"), snap => onValue(snap.exists() ? snap.data() : null), onError);
+}
+
+export async function setPaperSetting({ docId, url, title }, by) {
+  need();
+  await setDoc(doc(db, "settings", "paper"), { docId, url, title: String(title || "").slice(0, 200), ...stamp(by) });
 }
 
 /** Loads the starter checklist. Fixed ids, so two admins doing it at once creates no duplicates. */

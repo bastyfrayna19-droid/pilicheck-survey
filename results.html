@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PiliCheck · Survey Results</title>
+<title>PiliCheck · Dashboard</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -409,6 +409,15 @@
   .ck-add select,.ck-add input{margin:0 !important; font:inherit; font-size:15px; color:var(--text); background:var(--field); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0}
   .hide-done .ck-item.is-done{display:none}
 
+  /* ---- paper ---- */
+  .seg-sm{margin:0 0 14px}
+  .seg-sm button{font-size:13px; padding:7px 16px}
+  .doc-frame{background:var(--card); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line)}
+  .doc-frame iframe{display:block; width:100%; height:max(560px, calc(100vh - 170px)); border:0; background:#fff}
+  .paper-change{margin-bottom:16px}
+  .paper-change h3{margin:0 0 4px; font-size:19px}
+  .paper-change p{margin:0; color:var(--muted); font-size:14px}
+  @media (max-width:760px){ .doc-frame iframe{height:max(480px, calc(100vh - 140px))} }
   /* ---- paper comments ---- */
   .pc{background:var(--card); border-radius:var(--radius); padding:20px 22px; margin-bottom:12px}
   .pc .top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px}
@@ -443,7 +452,7 @@
   <div class="nav-inner wide">
     <span class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-8.5 5.5-14.5 15-16-1 10-7 16-15 16Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      PiliCheck <small>Results</small>
+      PiliCheck <small>Dashboard</small>
     </span>
     <span class="nav-right">
       <span class="who" id="who" hidden></span>
@@ -467,7 +476,7 @@
   <!-- Signed out -->
   <section id="vSignin" class="center-view" hidden>
     <div class="lock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
-    <h1>Results.</h1>
+    <h1>Dashboard.</h1>
     <p>Private to the research team. Sign in with your Google account to view survey responses.</p>
     <div class="actions center">
       <button class="btn lg" id="signInBtn">Sign in with Google</button>
@@ -491,7 +500,7 @@
     <div class="dash-head">
       <div>
         <p class="eyebrow" style="margin:0 0 6px">PiliCheck · UI &amp; UX Evaluation by IT Professionals</p>
-        <h1>Results.</h1>
+        <h1>Dashboard.</h1>
         <p id="summaryLine"></p>
       </div>
       <div class="tools">
@@ -505,7 +514,7 @@
         <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
         <button role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
         <button role="tab" data-tab="checklist" aria-selected="false">Checklist</button>
-        <button role="tab" data-tab="paper" aria-selected="false">Paper comments</button>
+        <button role="tab" data-tab="paper" aria-selected="false">Paper</button>
       </div>
     </div>
 
@@ -547,34 +556,56 @@
       <div id="ckBody"><p class="muted">Loading…</p></div>
     </div>
 
-    <!-- Paper comments -->
+    <!-- Paper -->
     <div id="pPaper" role="tabpanel" hidden>
       <div class="panel-head">
         <div>
-          <p class="eyebrow" style="margin:0 0 4px">From your Google Doc</p>
-          <h2>Paper comments.</h2>
+          <p class="eyebrow" style="margin:0 0 4px">Google Docs</p>
+          <h2>Paper.</h2>
           <p class="muted" id="paperMeta"></p>
         </div>
         <div class="tools">
-          <a class="btn sm light" id="openPaper" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open paper ↗</a>
+          <a class="btn sm light" id="openPaper" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open in Google Docs ↗</a>
+          <button class="btn sm light" id="paperChangeBtn" type="button">Change paper</button>
           <button class="btn sm light" id="paperRefresh" type="button">Refresh</button>
         </div>
       </div>
-      <div id="paperBody"><p class="muted">Loading…</p></div>
+
+      <form class="acard paper-change" id="paperChange" novalidate hidden>
+        <h3>Change paper</h3>
+        <p>Paste the link of the Google Doc to use. It must be shared as <b>Anyone with the link</b> (Viewer or Editor) so the assistant can read it. Every admin will see the new paper.</p>
+        <div class="add-row">
+          <input type="text" id="paperLink" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/document/d/…/edit" aria-label="Google Doc link">
+          <button class="btn" type="submit" id="paperSave">Use this paper</button>
+          <button class="btn ghost" type="button" id="paperCancel">Cancel</button>
+        </div>
+        <p class="add-msg" id="paperMsg" hidden></p>
+      </form>
+
+      <div class="seg seg-sm" id="paperSeg" role="tablist" aria-label="Paper views">
+        <button type="button" role="tab" data-pv="edit" aria-selected="true">Edit paper</button>
+        <button type="button" role="tab" data-pv="comments" aria-selected="false">Comments</button>
+      </div>
+
+      <div id="paperEdit">
+        <div class="doc-frame"><iframe id="docFrame" title="Research paper in Google Docs" allow="clipboard-read; clipboard-write; fullscreen"></iframe></div>
+        <p class="fine">This is the real Google Docs editor: changes save to your doc automatically. You need edit access to the doc and must be signed in to Google in this browser. If the editor doesn't load (some browsers block it), use <b>Open in Google Docs</b>. After editing, click <b>Refresh</b> so the assistant reads the newest version.</p>
+      </div>
+      <div id="paperBody" hidden><p class="muted">Loading…</p></div>
     </div>
   </section>
 
 </main>
 
 <footer style="max-width:1080px">
-  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261210-2</div>
+  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261210-3</div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="questions.js?v=20261210-2"></script>
-<script src="suggestions.js?v=20261210-2"></script>
-<script src="checklist-seed.js?v=20261210-2"></script>
+<script src="questions.js?v=20261210-3"></script>
+<script src="suggestions.js?v=20261210-3"></script>
+<script src="checklist-seed.js?v=20261210-3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
@@ -582,8 +613,8 @@
     if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
 </script>
 <script type="module">
-import * as db from "./db.js?v=20261210-2";
-import { DASHBOARD } from "./dashboard-config.js?v=20261210-2";
+import * as db from "./db.js?v=20261210-3";
+import { DASHBOARD } from "./dashboard-config.js?v=20261210-3";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -915,7 +946,84 @@ const TABS = ["overview", "assistant", "checklist", "paper"];
 const PANELS = { overview: "pOverview", assistant: "pAssistant", checklist: "pChecklist", paper: "pPaper" };
 let currentTab = "overview";
 const workerOn = () => Boolean(DASHBOARD.workerUrl);
-$("openPaper").href = DASHBOARD.paperUrl;
+// Which Google Doc is the paper: dashboard-config.js by default, or the one an admin chose (shared in the database).
+let paperCfg = { docId: DASHBOARD.paperDocId, url: DASHBOARD.paperUrl, title: "" };
+let paperView = "edit";
+$("openPaper").href = paperCfg.url;
+const editUrl = id => `https://docs.google.com/document/d/${id}/edit`;
+function applyPaperCfg(){
+  $("openPaper").href = paperCfg.url || editUrl(paperCfg.docId);
+  const f = $("docFrame");
+  if (currentTab === "paper" && paperView === "edit" && f.dataset.doc !== paperCfg.docId){ f.dataset.doc = paperCfg.docId; f.src = editUrl(paperCfg.docId); }
+  renderPaperMeta();
+}
+function renderPaperMeta(){
+  const title = (paper && paper.title) || paperCfg.title || "Research paper";
+  const bits = [title];
+  if (paper) bits.push(`${paper.comments.length} open comment${paper.comments.length === 1 ? "" : "s"}`,
+    "read " + new Date(paper.fetchedAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }));
+  $("paperMeta").textContent = bits.join(" · ");
+}
+function showPaperView(v){
+  paperView = v === "comments" ? "comments" : "edit";
+  document.querySelectorAll("#paperSeg [data-pv]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.pv === paperView)));
+  $("paperEdit").hidden = paperView !== "edit";
+  $("paperBody").hidden = paperView !== "comments";
+  if (paperView === "edit"){
+    applyPaperCfg();
+    if (workerOn() && !paper && !paperErr) fetchPaper().then(renderPaperMeta);
+  } else loadPaper();
+}
+$("paperSeg").addEventListener("click", e => { const b = e.target.closest("[data-pv]"); if (b) showPaperView(b.dataset.pv); });
+
+let paperWatchStarted = false;
+function startPaperSetting(){
+  if (paperWatchStarted) return; paperWatchStarted = true;
+  try {
+    db.watchPaperSetting(v => {
+      if (!v || !v.docId || v.docId === paperCfg.docId){ if (v && v.title) paperCfg.title = v.title; renderPaperMeta(); return; }
+      paperCfg = { docId: v.docId, url: v.url, title: v.title || "" };
+      paper = null; paperErr = ""; paperLoading = null;
+      applyPaperCfg(); renderKnows();
+      if (currentTab === "paper" && paperView === "comments") loadPaper();
+      else if (currentTab === "assistant") fetchPaper();
+    }, () => {});                       // rules not published yet → keep the default paper
+  } catch {}
+}
+
+function parseDocId(v){
+  v = String(v || "").trim();
+  const m = v.match(/\/document\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{25,80})/) || v.match(/^([A-Za-z0-9_-]{25,80})$/);
+  return m ? m[1] : "";
+}
+$("paperChangeBtn").addEventListener("click", () => {
+  const f = $("paperChange"); f.hidden = !f.hidden;
+  if (!f.hidden){ $("paperLink").value = ""; $("paperMsg").hidden = true; $("paperLink").focus(); }
+});
+$("paperCancel").addEventListener("click", () => { $("paperChange").hidden = true; });
+$("paperChange").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("paperMsg"), btn = $("paperSave");
+  const say = (t, ok) => { msg.textContent = t; msg.className = "add-msg " + (ok ? "ok" : "bad"); msg.hidden = false; };
+  const id = parseDocId($("paperLink").value);
+  if (!id) return say("That doesn't look like a Google Docs link. Copy it from the browser's address bar while the doc is open.");
+  if (id === paperCfg.docId) return say("That's already the current paper.");
+  btn.disabled = true; say("Checking that the paper can be read…", true);
+  try {
+    let title = "";
+    if (workerOn()){
+      const d = await (await callWorker("/doc", { docId: id, refresh: true })).json();
+      title = d.title || "";
+    }
+    await db.setPaperSetting({ docId: id, url: editUrl(id), title }, me.email);
+    $("paperChange").hidden = true;
+    toast(title ? `Now using “${title}”.` : "Paper changed.");
+  } catch(err){
+    say(err.code === "permission-denied"
+      ? "The database refused this. Publish the latest firestore.rules in Firebase, then try again."
+      : err.message);
+  } finally { btn.disabled = false; }
+});
 
 function showTab(name, { push = true } = {}){
   if (!TABS.includes(name)) name = "overview";
@@ -925,7 +1033,7 @@ function showTab(name, { push = true } = {}){
   document.querySelector(".dash-head .tools").style.display = name === "overview" ? "" : "none";
   if (push){ try { history.replaceState(null, "", name === "overview" ? location.pathname : "#" + name); } catch {} }
   if (name === "assistant") openAssistant();
-  if (name === "paper") loadPaper();
+  if (name === "paper") showPaperView(paperView);
 }
 document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1), { push: false }));
@@ -942,7 +1050,7 @@ async function callWorker(path, body, signal){
   const res = await fetch(DASHBOARD.workerUrl.replace(/\/+$/, "") + path, {
     method: "POST", signal,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-    body: JSON.stringify({ docId: DASHBOARD.paperDocId, ...body }),
+    body: JSON.stringify({ docId: paperCfg.docId, ...body }),
   });
   if (!res.ok){
     const j = await res.json().catch(() => ({}));
@@ -966,16 +1074,20 @@ function fetchPaper(refresh = false){
 }
 
 async function loadPaper(refresh = false){
-  if (!workerOn()){ $("paperBody").innerHTML = setupCard("Paper comments"); $("paperMeta").textContent = ""; return; }
+  if (!workerOn()){ $("paperBody").innerHTML = setupCard("Paper comments"); renderPaperMeta(); return; }
   if (refresh || !paper){ $("paperBody").innerHTML = `<p class="muted">Reading your Google Doc…</p>`; await fetchPaper(refresh); }
   renderPaper();
 }
-$("paperRefresh").addEventListener("click", () => loadPaper(true));
+$("paperRefresh").addEventListener("click", async () => {
+  if (paperView === "edit"){ const f = $("docFrame"); f.src = editUrl(paperCfg.docId); }
+  if (!workerOn()) return;
+  if (paperView === "comments") return loadPaper(true);
+  await fetchPaper(true); renderPaperMeta(); toast("The assistant now has the newest version of the paper.");
+});
 
 function renderPaper(){
   if (paperErr || !paper){ $("paperBody").innerHTML = `<div class="empty"><h3>Couldn't read the paper.</h3><p>${esc(paperErr || "Unknown error.")}</p></div>`; return; }
-  const when = new Date(paper.fetchedAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
-  $("paperMeta").textContent = `${paper.title} · ${paper.comments.length} open comment${paper.comments.length === 1 ? "" : "s"} · read ${when}`;
+  renderPaperMeta();
   if (!paper.comments.length){
     $("paperBody").innerHTML = `<div class="empty"><h3>No open comments.</h3><p>Comments added in the Google Doc show here. Resolved comments are not included. Click Refresh after new comments are added.</p></div>`;
     return;
@@ -1279,6 +1391,7 @@ db.watchUser(async u => {
   load();
   loadAdmins();
   startChecklist();
+  startPaperSetting();
   showTab(location.hash.slice(1), { push: false });
 });
 </script>

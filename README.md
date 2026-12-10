@@ -6,7 +6,7 @@ Survey site and private results dashboard for the research **AI-Assisted Image A
 | Page | Link | Who can use it |
 |---|---|---|
 | Survey | https://bastyfrayna19-droid.github.io/pilicheck-survey/ | Anyone with the link |
-| Results | https://bastyfrayna19-droid.github.io/pilicheck-survey/results.html | **basty15frayna@gmail.com** and any admins you add (Google sign-in) |
+| Dashboard | https://bastyfrayna19-droid.github.io/pilicheck-survey/results.html | **basty15frayna@gmail.com** and any admins you add (Google sign-in) |
 
 Responses are stored in a private **Firebase Firestore** database. The rules in `firestore.rules` let anyone *submit* a response, but only the owner and admins can *read* or *delete* them. This is enforced by Google's servers, not by the page, so nobody else can see the data even if they find the results link.
 
@@ -37,11 +37,11 @@ These config values are not secret. It's normal for them to be in public code, b
 
 ## What the results page gives you
 
-The results page has four tabs: **Overview** (everything below), **Assistant**, **Checklist** and **Paper comments**.
+The dashboard (results.html) has four tabs: **Overview** (everything below), **Assistant**, **Checklist** and **Paper**.
 
 - **Assistant:** an AI chatbot (Google Gemini, free tier) that knows your survey results, your research paper and its comments, and your checklist. Ask it to interpret results, draft Chapter 4 or 5, or help address a comment. Respondents' names are never sent to it. Needs the one-time setup in **AI Assistant setup** below.
 - **Checklist:** the research paper checklist, shared by every admin. Tick, edit, add or delete items; everyone sees changes live. Click **Load starter checklist** the first time.
-- **Paper comments:** the open comments on your Google Doc, each with the passage it is on and an **Ask the assistant** button. Needs the AI Assistant setup.
+- **Paper:** your research paper in the real Google Docs editor, right inside the dashboard. Edits save to the Google Doc automatically (you need edit access and must be signed in to Google; if a browser blocks the editor, use **Open in Google Docs**). **Comments** shows the doc's open comments, each with the passage it is on and an **Ask the assistant** button. **Change paper** lets any admin switch to a different Google Doc by pasting its link; every admin sees the change. Comments and Change paper need the AI Assistant setup.
 
 **Overview:**
 

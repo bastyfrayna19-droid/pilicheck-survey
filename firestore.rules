@@ -117,6 +117,19 @@ service cloud.firestore {
         && request.resource.data.updatedAt is string;
     }
 
+    // Which Google Doc the dashboard reads as the research paper (admins only).
+    match /settings/paper {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['docId', 'url', 'title', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['docId', 'url', 'title', 'updatedBy', 'updatedAt'])
+        && request.resource.data.docId is string && request.resource.data.docId.matches('[A-Za-z0-9_-]{25,80}')
+        && request.resource.data.url is string && request.resource.data.url.size() <= 300
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.updatedBy == myEmail()
+        && request.resource.data.updatedAt is string;
+    }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
