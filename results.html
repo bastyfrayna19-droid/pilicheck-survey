@@ -412,12 +412,23 @@
   /* ---- paper ---- */
   .seg-sm{margin:0 0 14px}
   .seg-sm button{font-size:13px; padding:7px 16px}
-  .doc-frame{background:var(--card); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line)}
-  .doc-frame iframe{display:block; width:100%; height:max(560px, calc(100vh - 170px)); border:0; background:#fff}
+  .doc-frame{position:relative; background:#f8f9fa; border-radius:16px; overflow:hidden; border:1px solid var(--line); height:80vh}
+  .doc-frame iframe{position:absolute; top:0; left:0; transform-origin:0 0; border:0; background:#fff}
+  .doc-frame:fullscreen{border-radius:0; border:0}
+  .paper-bar{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; scroll-margin-top:64px}
+  .paper-bar .seg{margin:0}
+  .paper-bar .right{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  #vDash.paper-mode .dash-head{display:none}
+  #vDash.paper-mode .seg-wrap{padding:18px 0 0}
+  #vDash.paper-mode #pPaper .panel-head{margin:8px 0 12px; align-items:center}
+  #vDash.paper-mode #pPaper .panel-head .eyebrow{display:none}
+  #vDash.paper-mode #pPaper .panel-head h2{font-size:28px}
+  #vDash.paper-edit #pPaper .panel-head{display:none}
+  .paper-bar{padding-top:6px}
+  .paper-change{margin:0 0 12px}
   .paper-change{margin-bottom:16px}
   .paper-change h3{margin:0 0 4px; font-size:19px}
   .paper-change p{margin:0; color:var(--muted); font-size:14px}
-  @media (max-width:760px){ .doc-frame iframe{height:max(480px, calc(100vh - 140px))} }
   /* ---- paper comments ---- */
   .pc{background:var(--card); border-radius:var(--radius); padding:20px 22px; margin-bottom:12px}
   .pc .top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px}
@@ -564,7 +575,23 @@
           <h2>Paper.</h2>
           <p class="muted" id="paperMeta"></p>
         </div>
-        <div class="tools">
+      </div>
+
+
+      <div class="paper-bar" id="paperBar">
+        <div class="seg seg-sm" id="paperSeg" role="tablist" aria-label="Paper views">
+          <button type="button" role="tab" data-pv="edit" aria-selected="true">Edit paper</button>
+          <button type="button" role="tab" data-pv="comments" aria-selected="false">Comments</button>
+        </div>
+        <div class="right" id="zoomBar">
+          <div class="seg seg-sm" id="zoomSeg" role="group" aria-label="Editor size">
+            <button type="button" data-z="page" aria-selected="true" title="Shrink so one whole page fits on screen">Fit page</button>
+            <button type="button" data-z="width" aria-selected="false" title="Fit the page width">Fit width</button>
+            <button type="button" data-z="100" aria-selected="false" title="Actual size">100%</button>
+          </div>
+          <button class="btn sm light" type="button" id="docFull">Full screen</button>
+        </div>
+        <div class="right">
           <a class="btn sm light" id="openPaper" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open in Google Docs ↗</a>
           <button class="btn sm light" id="paperChangeBtn" type="button">Change paper</button>
           <button class="btn sm light" id="paperRefresh" type="button">Refresh</button>
@@ -581,14 +608,8 @@
         </div>
         <p class="add-msg" id="paperMsg" hidden></p>
       </form>
-
-      <div class="seg seg-sm" id="paperSeg" role="tablist" aria-label="Paper views">
-        <button type="button" role="tab" data-pv="edit" aria-selected="true">Edit paper</button>
-        <button type="button" role="tab" data-pv="comments" aria-selected="false">Comments</button>
-      </div>
-
       <div id="paperEdit">
-        <div class="doc-frame"><iframe id="docFrame" title="Research paper in Google Docs" allow="clipboard-read; clipboard-write; fullscreen"></iframe></div>
+        <div class="doc-frame" id="docBox"><iframe id="docFrame" title="Research paper in Google Docs" allow="clipboard-read; clipboard-write; fullscreen"></iframe></div>
         <p class="fine">This is the real Google Docs editor: changes save to your doc automatically. You need edit access to the doc and must be signed in to Google in this browser. If the editor doesn't load (some browsers block it), use <b>Open in Google Docs</b>. After editing, click <b>Refresh</b> so the assistant reads the newest version.</p>
       </div>
       <div id="paperBody" hidden><p class="muted">Loading…</p></div>
@@ -598,14 +619,14 @@
 </main>
 
 <footer style="max-width:1080px">
-  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261210-3</div>
+  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261210-4</div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="questions.js?v=20261210-3"></script>
-<script src="suggestions.js?v=20261210-3"></script>
-<script src="checklist-seed.js?v=20261210-3"></script>
+<script src="questions.js?v=20261210-4"></script>
+<script src="suggestions.js?v=20261210-4"></script>
+<script src="checklist-seed.js?v=20261210-4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
@@ -613,8 +634,8 @@
     if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
 </script>
 <script type="module">
-import * as db from "./db.js?v=20261210-3";
-import { DASHBOARD } from "./dashboard-config.js?v=20261210-3";
+import * as db from "./db.js?v=20261210-4";
+import { DASHBOARD } from "./dashboard-config.js?v=20261210-4";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -964,13 +985,52 @@ function renderPaperMeta(){
     "read " + new Date(paper.fetchedAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }));
   $("paperMeta").textContent = bits.join(" · ");
 }
+/* Editor size: Google Docs has its own chrome (~170px) above a Letter page (~1056px) at 100%,
+   so "Fit page" draws the editor larger than the box and scales it down to fit. */
+const DOC_FULL_H = 1250, DOC_PAGE_W = 880, DOC_FIT_W = 1000;
+const ZKEY = "pilicheck_doc_zoom";
+let docZoom = (() => { try { return localStorage.getItem(ZKEY) || (innerWidth < 760 ? "100" : "page"); } catch { return "page"; } })();
+function sizeDocFrame(){
+  const box = $("docBox"), f = $("docFrame");
+  if (currentTab !== "paper" || paperView !== "edit") return;
+  const full = document.fullscreenElement === box;
+  const bar = $("paperBar").getBoundingClientRect().height;
+  const H = full ? innerHeight : Math.max(420, innerHeight - 64 - bar - 12 - (($("paperChange").hidden) ? 0 : $("paperChange").getBoundingClientRect().height + 12));
+  box.style.height = H + "px";
+  const W = box.clientWidth;
+  let z = 1;
+  if (docZoom === "page") z = Math.min(1, H / DOC_FULL_H, W / DOC_PAGE_W);
+  else if (docZoom === "width") z = Math.min(1, W / DOC_FIT_W);
+  z = Math.max(0.3, z);
+  f.style.transform = z === 1 ? "" : `scale(${z})`;
+  f.style.width = Math.ceil(W / z) + "px";
+  f.style.height = Math.ceil(H / z) + "px";
+  document.querySelectorAll("#zoomSeg [data-z]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.z === docZoom)));
+}
+$("zoomSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-z]"); if (!b) return;
+  docZoom = b.dataset.z; try { localStorage.setItem(ZKEY, docZoom); } catch {}
+  sizeDocFrame();
+});
+if (!document.fullscreenEnabled) $("docFull").hidden = true;
+$("docFull").addEventListener("click", () => {
+  const box = $("docBox");
+  if (document.fullscreenElement) return document.exitFullscreen();
+  Promise.resolve(box.requestFullscreen && box.requestFullscreen()).catch(() => toast("Full screen isn't available in this browser."));
+});
+document.addEventListener("fullscreenchange", () => { $("docFull").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; sizeDocFrame(); });
+addEventListener("resize", () => sizeDocFrame());
+
 function showPaperView(v){
   paperView = v === "comments" ? "comments" : "edit";
   document.querySelectorAll("#paperSeg [data-pv]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.pv === paperView)));
   $("paperEdit").hidden = paperView !== "edit";
   $("paperBody").hidden = paperView !== "comments";
+  $("zoomBar").hidden = paperView !== "edit";
+  $("vDash").classList.toggle("paper-edit", paperView === "edit");
   if (paperView === "edit"){
     applyPaperCfg();
+    requestAnimationFrame(() => { sizeDocFrame(); $("paperBar").scrollIntoView({ block: "start" }); });
     if (workerOn() && !paper && !paperErr) fetchPaper().then(renderPaperMeta);
   } else loadPaper();
 }
@@ -997,10 +1057,10 @@ function parseDocId(v){
   return m ? m[1] : "";
 }
 $("paperChangeBtn").addEventListener("click", () => {
-  const f = $("paperChange"); f.hidden = !f.hidden;
+  const f = $("paperChange"); f.hidden = !f.hidden; requestAnimationFrame(sizeDocFrame);
   if (!f.hidden){ $("paperLink").value = ""; $("paperMsg").hidden = true; $("paperLink").focus(); }
 });
-$("paperCancel").addEventListener("click", () => { $("paperChange").hidden = true; });
+$("paperCancel").addEventListener("click", () => { $("paperChange").hidden = true; sizeDocFrame(); });
 $("paperChange").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("paperMsg"), btn = $("paperSave");
@@ -1030,6 +1090,8 @@ function showTab(name, { push = true } = {}){
   currentTab = name;
   document.querySelectorAll(".seg [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   Object.entries(PANELS).forEach(([k, id]) => $(id).hidden = k !== name);
+  $("vDash").classList.toggle("paper-mode", name === "paper");
+  if (name !== "paper") $("vDash").classList.remove("paper-edit");
   document.querySelector(".dash-head .tools").style.display = name === "overview" ? "" : "none";
   if (push){ try { history.replaceState(null, "", name === "overview" ? location.pathname : "#" + name); } catch {} }
   if (name === "assistant") openAssistant();

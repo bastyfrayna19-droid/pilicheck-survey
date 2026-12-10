@@ -317,7 +317,7 @@
   <div id="pendingNote" class="pending" hidden></div>
 </footer>
 
-<script src="questions.js?v=20261210-3"></script>
+<script src="questions.js?v=20261210-4"></script>
 <script>
 /* ============================================================
    SETTINGS: edit these values
@@ -567,7 +567,7 @@ flushQ();
 show(0);
 </script>
 <script type="module">
-  import * as db from "./db.js?v=20261210-3";
+  import * as db from "./db.js?v=20261210-4";
   window.__piliDB(db);
   // The "Dashboard" button only appears for the owner and admins.
   db.watchUser(async u => { document.getElementById("resultsBtn").hidden = !(await db.checkAccess(u)); });
