@@ -39,6 +39,7 @@ These config values are not secret. It's normal for them to be in public code, b
 
 The dashboard (results.html) has five tabs: **Overview** (everything below), **Report**, **Assistant**, **Checklist** and **Paper**.
 
+- **Who's viewing:** at the top left, a circle for each admin who has the dashboard open (Google photo or initials). Hover to see their name and which tab they're on; click for the full list.
 - **Report:** generates the SOP 1 results section from the live responses: Table 1 profile of the respondents (frequency and percentage), the UI and UX tables (frequencies, weighted mean, interpretation), a summary table, written **Findings** and **Recommendations**. **Copy for Google Docs** copies it all with borders and Times New Roman 12 (paste with Ctrl+V); **Download Word file** gives a .docx (Google Docs: File → Open → Upload). You can set the first table number, choose which parts to include, copy one table at a time, or send it to the assistant to polish.
 
 - **Assistant:** an AI chatbot (Google Gemini, free tier) that knows your survey results, your research paper and its comments, and your checklist. Ask it to interpret results, draft Chapter 4 or 5, or help address a comment. Respondents' names are never sent to it. Needs the one-time setup in **AI Assistant setup** below.

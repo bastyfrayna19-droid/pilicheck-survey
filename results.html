@@ -332,6 +332,26 @@
   .badge-you{font-size:11px; font-weight:600; padding:3px 9px; border-radius:980px; background:var(--field); color:var(--muted)}
   @media (max-width:760px){ .access{grid-template-columns:minmax(0,1fr)} .add-row{flex-direction:column} }
 
+  /* ---- who's viewing ---- */
+  .nav-left{display:flex; align-items:center; gap:14px; min-width:0}
+  .viewers{position:relative}
+  .av-stack{display:flex; align-items:center; background:none; border:0; padding:2px 4px 2px 8px; cursor:pointer; border-radius:980px}
+  .av-stack:focus-visible{outline:3px solid rgba(0,113,227,.45)}
+  .av{--s:28px; position:relative; width:var(--s); height:var(--s); border-radius:50%; margin-left:-8px; flex:none;
+    background:var(--ring); color:#fff; display:grid; place-items:center; font-size:calc(var(--s) * .4); font-weight:600; letter-spacing:0;
+    box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--ring); overflow:hidden}
+  .av img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .av-more{background:var(--field); color:var(--muted); box-shadow:0 0 0 2px var(--bg)}
+  .viewers-pop{position:absolute; top:calc(100% + 10px); left:0; z-index:30; min-width:260px; max-width:320px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:12px; box-shadow:0 12px 40px rgba(0,0,0,.16)}
+  .vp-head{margin:2px 4px 8px; font-size:12px; font-weight:600; color:var(--muted)}
+  .vp-row{display:flex; align-items:center; gap:12px; padding:8px 4px}
+  .vp-row .av{margin-left:0; box-shadow:0 0 0 2px var(--ring)}
+  .vp-row div{min-width:0}
+  .vp-row b{display:block; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .vp-row > div span{display:block; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  @media (max-width:420px){ .brand small{display:none} .av{--s:24px} }
+
   /* ---- dashboard tabs ---- */
   .seg{display:inline-flex; gap:2px; padding:3px; background:var(--field); border-radius:980px; margin:0 0 8px; max-width:100%; overflow-x:auto; scrollbar-width:none}
   .seg::-webkit-scrollbar{display:none}
@@ -469,9 +489,12 @@
 
 <header class="nav">
   <div class="nav-inner wide">
+    <span class="nav-left">
     <span class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-8.5 5.5-14.5 15-16-1 10-7 16-15 16Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       PiliCheck <small>Dashboard</small>
+    </span>
+    <div class="viewers" id="viewers" hidden></div>
     </span>
     <span class="nav-right">
       <span class="who" id="who" hidden></span>
@@ -653,14 +676,14 @@
 </main>
 
 <footer style="max-width:1080px">
-  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261211-1</div>
+  <div id="credits">PiliCheck Research · Frayna, Mendoza, Morada &amp; Reolo · STEM 4 · Mary's Child Science Oriented School · Daraga, Albay · v20261211-2</div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="questions.js?v=20261211-1"></script>
-<script src="suggestions.js?v=20261211-1"></script>
-<script src="checklist-seed.js?v=20261211-1"></script>
+<script src="questions.js?v=20261211-2"></script>
+<script src="suggestions.js?v=20261211-2"></script>
+<script src="checklist-seed.js?v=20261211-2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
@@ -668,8 +691,8 @@
     if (!v.hidden) v.querySelector("p").textContent = "Couldn't connect. Check your internet connection and reload."; }, 15000);
 </script>
 <script type="module">
-import * as db from "./db.js?v=20261211-1";
-import { DASHBOARD } from "./dashboard-config.js?v=20261211-1";
+import * as db from "./db.js?v=20261211-2";
+import { DASHBOARD } from "./dashboard-config.js?v=20261211-2";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1127,6 +1150,7 @@ function showTab(name, { push = true } = {}){
   Object.entries(PANELS).forEach(([k, id]) => $(id).hidden = k !== name);
   $("vDash").classList.toggle("paper-mode", name === "paper");
   if (name !== "paper") $("vDash").classList.remove("paper-edit");
+  if (typeof beat === "function" && presenceOn){ beat(); renderViewers(); }
   document.querySelector(".dash-head .tools").style.display = name === "overview" ? "" : "none";
   if (push){ try { history.replaceState(null, "", name === "overview" ? location.pathname : "#" + name); } catch {} }
   if (name === "assistant") openAssistant();
@@ -1747,6 +1771,100 @@ $("rpPaper").addEventListener("click", e => {
   copyRich(html, [`Table ${tb.num}. ${tb.title}`, tb.head.join("\t"), ...tb.rows.map(r => r.cells.join("\t"))].join("\n"), `Table ${tb.num} copied. Paste it into Google Docs.`);
 });
 
+
+/* =====================================================================
+   Who's viewing: live avatars of admins with the dashboard open
+   ===================================================================== */
+const TAB_LABEL = { overview: "Overview", report: "Report", assistant: "Assistant", checklist: "Checklist", paper: "Paper" };
+const PRESENCE_BEAT_MS = 25000, PRESENCE_STALE_MS = 90000;
+let viewers = [], presenceOn = false, beatTimer = 0;
+const RING = ["#1a73e8", "#e8710a", "#188038", "#d93025", "#9334e6", "#00838f", "#c5221f", "#f9ab00"];
+const ringFor = email => { let h = 0; for (const ch of String(email)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return RING[h % RING.length]; };
+const initials = v => {
+  const src = (v.name || v.email || "?").replace(/@.*/, "").replace(/[._-]+/g, " ").trim();
+  const parts = src.split(/\s+/).filter(Boolean);
+  return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+};
+const seenMs = v => v.lastSeen && v.lastSeen.toMillis ? v.lastSeen.toMillis() : Date.parse(v.lastSeen) || 0;
+
+function beat(){
+  if (!presenceOn || !me) return;
+  db.heartbeat(me, currentTab).catch(() => {});
+}
+
+function startPresence(){
+  if (presenceOn) return; presenceOn = true;
+  try {
+    db.watchPresence(list => { viewers = list; renderViewers(); }, () => { presenceOn = false; $("viewers").hidden = true; });
+  } catch { presenceOn = false; return; }
+  beat();
+  beatTimer = setInterval(beat, PRESENCE_BEAT_MS);
+  setInterval(renderViewers, 15000);                       // drop people who closed the page
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
+  addEventListener("pagehide", () => { if (me) db.leavePresence(me).catch(() => {}); });
+}
+
+function activeViewers(){
+  const now = Date.now(), mine = db.normEmail(me && me.email);
+  const list = viewers.filter(v => v.email === mine || now - seenMs(v) < PRESENCE_STALE_MS);
+  if (me && !list.some(v => v.email === mine)) list.push({ email: mine, name: me.displayName || "", photo: me.photoURL || "", tab: currentTab });
+  return list.sort((a, b) => (a.email === mine ? -1 : b.email === mine ? 1 : (a.name || a.email).localeCompare(b.name || b.email)));
+}
+
+function avatarEl(v, size){
+  const mine = db.normEmail(me && me.email);
+  const el = document.createElement("span");
+  el.className = "av";
+  el.style.setProperty("--ring", ringFor(v.email));
+  if (size) el.style.setProperty("--s", size + "px");
+  const label = `${v.name || v.email}${v.email === mine ? " (you)" : ""} · viewing ${TAB_LABEL[v.tab] || "the dashboard"}`;
+  el.title = label; el.setAttribute("aria-label", label);
+  const txt = document.createElement("span"); txt.textContent = initials(v); el.appendChild(txt);
+  if (v.photo && /^https:\/\//.test(v.photo)){
+    const img = new Image(); img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = v.photo;
+    img.addEventListener("error", () => img.remove());
+    el.appendChild(img);
+  }
+  return el;
+}
+
+function renderViewers(){
+  const box = $("viewers"); if (!presenceOn) return;
+  const list = activeViewers(), MAX = innerWidth < 600 ? 3 : 5;
+  box.hidden = false; box.innerHTML = "";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "av-stack"; btn.setAttribute("aria-haspopup", "true");
+  btn.setAttribute("aria-label", `${list.length} ${list.length === 1 ? "person" : "people"} viewing the dashboard`);
+  list.slice(0, MAX).forEach(v => btn.appendChild(avatarEl(v)));
+  if (list.length > MAX){ const more = document.createElement("span"); more.className = "av av-more"; more.textContent = "+" + (list.length - MAX); btn.appendChild(more); }
+  box.appendChild(btn);
+  const pop = document.createElement("div");
+  pop.className = "viewers-pop"; pop.id = "viewersPop"; pop.hidden = !box.dataset.open;
+  const h = document.createElement("p"); h.className = "vp-head";
+  h.textContent = list.length === 1 ? "Only you are viewing the dashboard" : `${list.length} people viewing the dashboard`;
+  pop.appendChild(h);
+  const mine = db.normEmail(me && me.email);
+  list.forEach(v => {
+    const row = document.createElement("div"); row.className = "vp-row";
+    row.appendChild(avatarEl(v, 32));
+    const t = document.createElement("div");
+    const n = document.createElement("b"); n.textContent = (v.name || v.email) + (v.email === mine ? " (you)" : "");
+    const s = document.createElement("span"); s.textContent = `${v.name ? v.email + " · " : ""}Viewing ${TAB_LABEL[v.tab] || "the dashboard"}`;
+    t.append(n, s); row.appendChild(t); pop.appendChild(row);
+  });
+  box.appendChild(pop);
+}
+$("viewers").addEventListener("click", e => {
+  if (!e.target.closest(".av-stack")) return;
+  const box = $("viewers"); box.dataset.open = box.dataset.open ? "" : "1";
+  const pop = $("viewersPop"); if (pop) pop.hidden = !box.dataset.open;
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("#viewers")) return;
+  const box = $("viewers"); if (box.dataset.open){ box.dataset.open = ""; const pop = $("viewersPop"); if (pop) pop.hidden = true; }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("viewers").dataset.open){ $("viewers").dataset.open = ""; const pop = $("viewersPop"); if (pop) pop.hidden = true; } });
+
 /* ---------- auth gate ---------- */
 if (!db.configured) showView("vSetup");
 db.watchUser(async u => {
@@ -1766,6 +1884,7 @@ db.watchUser(async u => {
   startChecklist();
   startPaperSetting();
   showTab(location.hash.slice(1), { push: false });
+  startPresence();
 });
 </script>
 </body>

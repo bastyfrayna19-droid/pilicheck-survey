@@ -1,9 +1,9 @@
 // Connection to Firebase (Firestore database + Google sign-in), shared by the survey and the results page.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, collection, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut as fbSignOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=20261211-1";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=20261211-2";
 
 export { OWNER_EMAIL };
 export const configured = Boolean(firebaseConfig.apiKey) && !String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -124,6 +124,26 @@ export async function updateChecklistItem(id, fields, by) {
 export async function deleteChecklistItem(id) {
   need();
   await deleteDoc(doc(db, "checklist", id));
+}
+
+/* ---------- who's viewing the dashboard (admins only) ---------- */
+export async function heartbeat(user, tab) {
+  need();
+  const e = normEmail(user.email);
+  await setDoc(doc(db, "presence", e), {
+    email: e, name: String(user.displayName || "").slice(0, 80), photo: String(user.photoURL || "").slice(0, 500),
+    tab: String(tab || "overview").slice(0, 20), lastSeen: serverTimestamp(),
+  });
+}
+
+export async function leavePresence(user) {
+  need();
+  await deleteDoc(doc(db, "presence", normEmail(user.email)));
+}
+
+export function watchPresence(onList, onError) {
+  need();
+  return onSnapshot(collection(db, "presence"), snap => onList(snap.docs.map(d => d.data())), onError);
 }
 
 /* ---------- which Google Doc is the paper (admins only) ---------- */
